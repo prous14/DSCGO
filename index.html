@@ -1226,7 +1226,7 @@ function act(a, v, el) {
         render();
         return setTimeout(() => { st.bad = null; st.l = st.r = null; if (V.sess && curItem() === it) render(); }, 650);
       }
-    } else sfx.tap();
+    } else { sfx.tap(); vib(10); }
     return render();
   }
 }
@@ -1245,6 +1245,7 @@ function checkPairs(it) {
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-a]");
   if (!b || b.disabled) return;
+  if (b.dataset.a !== "check" && b.dataset.a !== "pair") vib(10);
   act(b.dataset.a, b.dataset.v, b);
 });
 document.addEventListener("keydown", e => {
