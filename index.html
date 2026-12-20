@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DSCGO">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121524" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<title>DSCGO</title>
+<meta name="claude:search" content="DSCGO est une appli de révision du droit du DSCG 1 sur le modèle de Duolingo. On avance sur un chemin de leçons courtes (QCM, vrai ou faux, paires à associer, phrases à compléter, étapes à remettre en ordre) avec une explication et un renvoi au manuel après chaque réponse. Les erreurs reviennent en révision espacée, avec fiches-guides, calendrier de régularité, statistiques et mascotte castor juriste.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1F2340;--mut:#5B6178;--line:#E2E6F0;--soft:#F3F5FA;--pri:#3D5AFE;--prd:#2A3FC4;--prt:#2A3FC4;--prs:#EEF1FF;--gold:#FFB020;--gd:#D18A00;--gt:#8A5A00;--gs:#FFF3D6;--okb:#2DBE60;--okt:#11753C;--oks:#E3F8EC;--okp:#DDF7E6;--okx:#17442A;--kob:#E5484D;--kot:#B4232A;--kos:#FDECEC;--kop:#FDE3E3;--kox:#5C1A1D;--lk:#E2E6F0;--lkd:#C7CDDB;--lki:#5F6580;--robe:#1F2340}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121524;--ink:#EEF0FA;--mut:#A6ACC4;--line:#2C3150;--soft:#1C2033;--prt:#8C9CFF;--prs:#232A55;--gt:#FFD27A;--gs:#3A2E12;--okt:#6EE7A0;--oks:#1E3A2A;--okp:#16301F;--okx:#CFF5DD;--kot:#FF9A9F;--kos:#3D1D22;--kop:#3A1A1E;--kox:#FFD5D7;--lk:#2C3150;--lkd:#1E2238;--lki:#A6ACC4;--robe:#2E3460}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121524;--ink:#EEF0FA;--mut:#A6ACC4;--line:#2C3150;--soft:#1C2033;--prt:#8C9CFF;--prs:#232A55;--gt:#FFD27A;--gs:#3A2E12;--okt:#6EE7A0;--oks:#1E3A2A;--okp:#16301F;--okx:#CFF5DD;--kot:#FF9A9F;--kos:#3D1D22;--kop:#3A1A1E;--kox:#FFD5D7;--lk:#2C3150;--lkd:#1E2238;--lki:#A6ACC4;--robe:#2E3460}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:480px;margin:0 auto;height:100dvh;padding-top:env(safe-area-inset-top);display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--bg)}
+@media (min-width:520px){#app{border-left:2px solid var(--line);border-right:2px solid var(--line)}}
+.boot{flex:1;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;color:var(--prt)}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;border-bottom:2px solid var(--line)}
+.logo{font-size:24px;font-weight:900;letter-spacing:-.5px;color:var(--prt)}
+.pills{display:flex;gap:6px}
+.pill{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:800;white-space:nowrap}
+.p-ok{background:var(--oks);color:var(--okt)}.p-pri{background:var(--prs);color:var(--prt)}.p-ko{background:var(--kos);color:var(--kot)}.p-n{background:var(--soft);color:var(--mut)}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--line);background:var(--bg);height:calc(72px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);flex:none}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:800;color:var(--mut)}
+.nav button[aria-current=page]{color:var(--prt);font-weight:900}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:14px;font-size:16px;font-weight:900;letter-spacing:1px;text-transform:uppercase;transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(3px)}
+.b-pri{background:var(--pri);color:#fff;box-shadow:0 4px 0 var(--prd)}
+.b-ok{background:#18803F;color:#fff;box-shadow:0 4px 0 #0F5E2D}
+.b-ko{background:#C9302C;color:#fff;box-shadow:0 4px 0 #9E1F1C}
+.b-off{background:var(--lk);color:var(--mut)}
+.b-line{background:var(--bg);color:var(--prt);border:2px solid var(--line);border-bottom-width:4px}
+.ico{flex:none}
+.h1{margin:0;font-size:22px;line-height:1.25;font-weight:900}
+.eyebrow{font-size:12px;font-weight:900;letter-spacing:1px}
+.sec-t{margin:22px 20px 10px;font-size:13px;font-weight:900;letter-spacing:1px;color:var(--mut)}
+.card{border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:12px 14px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:8px;font-size:12px;font-weight:900;letter-spacing:.3px;white-space:nowrap}
+.bd-gold{background:var(--gs);color:var(--gt)}.bd-ko{background:var(--kos);color:var(--kot)}.bd-n{background:var(--soft);color:var(--mut)}.bd-pri{background:var(--prs);color:var(--prt)}
+</style>
+<div id="app"><div class="boot">DSCGO</div></div>
+
+<style>
+.bwrap{position:sticky;top:0;z-index:3;background:var(--bg);padding:12px 16px 6px}
+.banner{padding:14px 16px;border-radius:18px;background:var(--pri);box-shadow:0 4px 0 var(--prd);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.banner h2{margin:2px 0 0;font-size:19px;line-height:1.2;font-weight:900}
+.banner button{flex:none;width:48px;height:48px;border-radius:14px;border:2px solid rgba(255,255,255,.55);background:none;color:#fff;display:flex;align-items:center;justify-content:center}
+.bn-lock{margin:0 16px 24px;background:var(--lk);box-shadow:0 4px 0 var(--lkd);color:var(--lki)}
+.path{position:relative;margin:0 0 10px}
+.node{position:absolute;width:72px;height:68px;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;transition:transform .08s}
+.node:active{transform:translateY(4px)}
+.n-done{background:var(--gold);box-shadow:0 6px 0 var(--gd)}
+.n-cur{background:var(--pri);box-shadow:0 6px 0 var(--prd)}
+.n-lock{background:var(--lk);box-shadow:0 6px 0 var(--lkd);color:var(--lki)}
+.n-test{border-radius:22px}
+.ring{position:absolute;width:92px;height:88px;border-radius:50%;border:6px solid var(--prs);pointer-events:none;animation:pulse 1.4s ease-out infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.14);opacity:.4}}
+.nl{position:absolute;font-size:13px;font-weight:800;color:var(--mut);line-height:1.3}
+.nl.lk{color:var(--lki)}
+.pop{position:absolute;z-index:2;width:min(200px,calc(50% + var(--o) - 60px));padding:12px 14px;border-radius:16px;display:flex;flex-direction:column;gap:6px;color:#fff;background:var(--pri);box-shadow:0 4px 0 var(--prd)}
+.pop.lkp{background:var(--soft);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.pop.dn{background:var(--gold);color:#3A2600;box-shadow:0 4px 0 var(--gd)}
+.pop .pt{font-size:16px;font-weight:900;line-height:1.2}
+.pop .pr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pop .pb{border:0;padding:8px 12px;border-radius:10px;background:#fff;color:#2A3FC4;font-size:13px;font-weight:900;letter-spacing:.5px}
+.pop.dn .pb{color:#6B4500}
+.pop .pl{border:0;background:none;padding:4px 0;font-size:13px;font-weight:900;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.pop::after{content:"";position:absolute;top:41px;width:14px;height:14px;background:inherit;transform:rotate(45deg)}
+.pop.l::after{right:-7px}.pop.r::after{left:-7px}
+.beaver{position:absolute;pointer-events:none}
+</style>
+
+<style>
+.sess-top{display:flex;align-items:center;gap:12px;padding:8px 16px;flex:none}
+.iconbtn{flex:none;width:44px;height:44px;border:0;background:none;color:var(--mut);display:flex;align-items:center;justify-content:center;border-radius:12px}
+.prog{flex:1;height:16px;border-radius:8px;background:var(--lk);overflow:hidden}
+.prog>div{height:100%;border-radius:8px;background:var(--pri);transition:width .3s;padding:3px 8px 0}
+.prog>div>i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.35)}
+.cnt{flex:none;font-size:13px;font-weight:800;color:var(--mut)}
+.ex{padding:4px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.bubble-row{display:flex;align-items:flex-start;gap:10px}
+.bubble{flex:1;margin:0;padding:12px 14px;border:2px solid var(--line);border-radius:16px;font-size:15px;font-weight:700;line-height:1.45}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);text-align:left;font-size:16px;font-weight:800;line-height:1.3}
+.opt .k{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:13px;opacity:.75}
+.s-sel{border-color:var(--pri);background:var(--prs);color:var(--prt)}
+.s-ok{border-color:var(--okb);background:var(--oks);color:var(--okt)}
+.s-ko{border-color:var(--kob);background:var(--kos);color:var(--kot)}
+.s-dim{color:var(--mut)}
+.s-off{background:var(--soft);color:var(--mut);opacity:.75}
+.vf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vf .opt{flex-direction:column;justify-content:center;min-height:96px;font-size:18px;text-align:center}
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{min-height:84px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);font-weight:800;line-height:1.3}
+.tile.l{font-size:16px;font-weight:900}.tile.r{font-size:14px}
+.sentence{margin:0;padding:16px;border:2px solid var(--line);border-radius:16px;font-size:18px;font-weight:800;line-height:2.3}
+.blank{display:inline-block;min-width:88px;margin:0 2px;padding:0 10px;line-height:1.8;vertical-align:baseline;border:0;border-bottom:3px solid var(--mut);background:none;font-size:17px;font-weight:900;color:var(--prt)}
+.blank.f{border:2px solid var(--line);border-bottom-width:4px;border-radius:10px;background:var(--bg)}
+.blank.s-ok{border-color:var(--okb);background:var(--oks);color:var(--okt)}
+.blank.s-ko{border-color:var(--kob);background:var(--kos);color:var(--kot)}
+.bank{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding-top:4px}
+.word{padding:10px 16px;border-radius:12px;border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);font-size:16px;font-weight:800}
+.word.gone{visibility:hidden}
+.ghost{display:inline-block;border-radius:12px;background:var(--lk)}
+.olist{display:flex;flex-direction:column;gap:8px;min-height:60px;padding:10px;border:2px dashed var(--line);border-radius:16px}
+.orow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:12px;border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);text-align:left;font-size:15px;font-weight:800;line-height:1.3}
+.orow .k{flex:none;width:26px;height:26px;border-radius:50%;background:var(--prs);color:var(--prt);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
+.foot{flex:none;border-top:2px solid var(--line);padding:14px 20px calc(20px + env(safe-area-inset-bottom));background:var(--bg)}
+.panel{flex:none;padding:16px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.6}}
+.pn-ok{background:var(--okp);color:var(--okx)}.pn-ko{background:var(--kop);color:var(--kox)}
+.pn-h{display:flex;align-items:center;gap:10px}
+.pn-i{flex:none;width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.pn-t{flex:1;font-size:22px;font-weight:900}
+.pn-ok .pn-t,.pn-ok .pn-r{color:var(--okt)}.pn-ko .pn-t,.pn-ko .pn-r,.pn-ko .pn-a{color:var(--kot)}
+.pn-a{font-size:15px;font-weight:900;line-height:1.35}
+.pn-e{margin:0;font-size:14px;font-weight:700;line-height:1.45}
+.pn-r{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800}
+.chip{padding:4px 8px;border-radius:8px;background:#fff;color:#B4232A;font-size:12px;font-weight:900;white-space:nowrap}
+.dlg{position:absolute;inset:0;z-index:10;background:rgba(10,12,30,.55);display:flex;align-items:flex-end}
+.dlg>div{width:100%;background:var(--bg);border-radius:20px 20px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;animation:up .18s ease-out}
+.dlg h2{margin:0 0 6px;font-size:20px;font-weight:900;text-align:center}
+.b-txt{border:0;background:none;min-height:48px;font-size:15px;font-weight:900;letter-spacing:1px;color:var(--kot)}
+</style>
+
+<style>
+.end{flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:28px 20px calc(22px + env(safe-area-inset-bottom))}
+.statrow{margin-top:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.st{border:2px solid;border-radius:16px;overflow:hidden;text-align:center}
+.st b{display:block;padding:5px 0;font-size:12px;font-weight:900;letter-spacing:.5px}
+.st span{display:block;padding:12px 0;border-radius:14px;background:var(--bg);font-size:22px;font-weight:900}
+.line-card{margin-top:12px;display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid var(--line);border-radius:16px}
+.line-card .ci{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.tiles3{padding:0 20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tl{padding:12px;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;display:flex;flex-direction:column;gap:3px}
+.tl b{font-size:20px;font-weight:900}
+.tl span{font-size:12px;font-weight:800;color:var(--mut);line-height:1.25}
+.cal{margin:16px 20px 0;padding:8px 14px 14px;border:2px solid var(--line);border-radius:18px}
+.cal-h{display:flex;align-items:center;justify-content:space-between}
+.cal-h h2{margin:0;font-size:17px;font-weight:900;text-transform:capitalize}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.cal-g .wd{font-size:12px;font-weight:900;color:var(--mut)}
+.day{justify-self:center;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;border:3px solid transparent}
+.d-goal{background:var(--pri);color:#fff}
+.d-part{background:var(--prs);color:var(--prt)}
+.d-today{border-color:var(--gold)}
+.d-fut{color:var(--mut)}
+.box{margin:16px 20px 0;padding:14px;border:2px solid var(--line);border-radius:18px;display:flex;flex-direction:column;gap:10px}
+.box h2{margin:0;font-size:17px;font-weight:900}
+.mrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:800}
+.mrow.lk{color:var(--mut)}
+.bar{height:12px;border-radius:6px;background:var(--lk);overflow:hidden}
+.bar>div{height:100%;border-radius:6px;background:var(--gold)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;border:0;background:none;padding:0;font-size:15px;font-weight:800;text-align:left}
+.sw i{flex:none;width:52px;height:30px;border-radius:15px;background:var(--lk);position:relative;transition:background .15s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-checked=true] i{background:var(--pri)}
+.sw[aria-checked=true] i::after{transform:translateX(22px)}
+.rev{margin:0 20px;padding:16px;border-radius:18px;background:var(--pri);box-shadow:0 4px 0 var(--prd);color:#fff;display:flex;flex-direction:column;gap:12px}
+.rev .btn{background:#fff;color:#2A3FC4;box-shadow:0 4px 0 var(--prd);min-height:48px}
+.rev .btn:disabled{opacity:.7}
+.err{display:flex;flex-direction:column;gap:5px}
+.err h3{margin:0;font-size:15px;font-weight:800;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.err .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dots{margin-left:auto;display:flex;gap:4px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--lk)}
+.dots i.on{background:var(--pri)}
+.list{padding:0 20px 20px;display:flex;flex-direction:column;gap:10px}
+.fc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg)}
+.fc .num{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900}
+.gh{margin:14px 20px 0;padding:16px;border-radius:18px;background:var(--prs);display:flex;flex-direction:column;gap:4px}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:800;color:var(--mut)}
+.fld input{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:700 16px Nunito,system-ui,sans-serif}
+.fld input:focus{border-color:var(--pri);outline:none}
+.empty{margin:0 20px;padding:18px;border:2px dashed var(--line);border-radius:16px;text-align:center;color:var(--mut);font-weight:800}
+</style>
+
+<script>
+/* DSCGO — chapitre 1 : Éléments généraux sur les contrats.
+   Sources : manuel Dunod DSCG 1 (4e éd.), chapitre 1 ; fiches Dunod 2025-2026 (fiches 1 à 4) ;
+   annales DSCG UE1 2020-2025. Pages = pages du manuel.
+   Types : qcm {q?,c?,o,a,e,r,an?} · vf {s,a,e,r,an?} · pairs {p,e?,r} · fill {s,w,d,e,r} · order {q,items,e,r}
+   an = année où la notion est tombée aux annales ; maj = règle modifiée depuis le manuel (texte du badge). */
+window.DSCGO_CHAPTERS = window.DSCGO_CHAPTERS || [];
+window.DSCGO_CHAPTERS.push({
+  id: "c1",
+  n: 1,
+  part: "Partie 1",
+  title: "Éléments généraux sur les contrats",
+  lessons: [
+    {
+      id: "c1l1",
+      title: "Notion de contrat",
+      pages: "p. 2-5",
+      fiche: "",
+      guide: [
+        ["Contrat", "Acte juridique : accord de volontés destiné à créer des obligations. Ses effets sont voulus, à la différence du fait juridique."],
+        ["Classifications", "Synallagmatique ou unilatéral, onéreux ou gratuit, commutatif ou aléatoire, consensuel, solennel ou réel, instantané ou successif, de gré à gré ou d'adhésion."],
+        ["Obligations", "De moyens (faire de son mieux) ou de résultat (atteindre le résultat promis)."],
+        ["Droit commun et droit spécial", "Les règles propres à un contrat l'emportent sur les règles générales."],
+        ["Principes", "Liberté contractuelle, force obligatoire, effet relatif, consensualisme, bonne foi (d'ordre public)."]
+      ],
+      annales: [["2020", "contrat d'adhésion imposé à des franchisés"]],
+      ex: [
+        { t: "qcm", q: "Choisis la bonne définition", c: "Qu'est-ce qu'un contrat ?", o: ["Un acte juridique dont les effets de droit sont voulus", "Un fait juridique dont les effets sont subis", "Une obligation imposée par la loi", "Un engagement qui ne lie que celui qui le prend"], a: 0, e: "Le contrat est un accord de volontés en vue de produire des effets de droit : c'est un acte juridique. Le fait juridique, lui, produit des effets que personne n'a voulus.", r: "Manuel p. 2" },
+        { t: "pairs", p: [["Synallagmatique", "Obligations réciproques des deux parties"], ["Unilatéral", "Une seule partie est obligée"], ["Aléatoire", "Prestations dépendant d'un événement incertain"], ["Commutatif", "Prestations certaines dès la conclusion"]], e: "Vente = synallagmatique et commutatif ; cautionnement = unilatéral ; assurance = aléatoire.", r: "Manuel p. 3" },
+        { t: "qcm", c: "Un franchiseur impose à tous ses franchisés des conditions générales qu'il refuse de négocier.", q: "Choisis la bonne qualification", o: ["Contrat d'adhésion", "Contrat de gré à gré", "Contrat réel", "Contrat aléatoire"], a: 0, e: "Le contrat d'adhésion comporte un ensemble de clauses non négociables, déterminées à l'avance par l'une des parties. Le contrat de gré à gré est librement négocié.", r: "Manuel p. 26 et 30", an: 2020 },
+        { t: "qcm", c: "Une société assure son entrepôt contre l'incendie moyennant une prime annuelle.", q: "Ce contrat d'assurance est…", o: ["Aléatoire", "Commutatif", "À titre gratuit", "Unilatéral"], a: 0, e: "La prestation de l'assureur dépend d'un événement incertain : il y a une chance de gain et un risque de perte.", r: "Manuel p. 3" },
+        { t: "pairs", p: [["Consensuel", "Formé par le seul échange des consentements"], ["Solennel", "Validité subordonnée à une formalité"], ["Réel", "Formé par la remise d'une chose"], ["Nommé", "Réglementé spécialement par la loi"]], e: "Le prêt est l'exemple type du contrat réel ; la donation, du contrat solennel.", r: "Manuel p. 3" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "Le bail et le contrat de travail sont des contrats…", o: ["À exécution successive", "À exécution instantanée", "Réels", "Aléatoires"], a: 0, e: "Leurs prestations se renouvellent dans le temps. La vente, elle, s'exécute en un trait de temps.", r: "Manuel p. 3" },
+        { t: "fill", s: "Le médecin n'est pas tenu de guérir : il a une obligation de {0}. Le transporteur doit livrer la marchandise sans accident : il a une obligation de {1}.", w: ["moyens", "résultat"], d: ["donner", "prudence"], e: "Obligation de moyens : employer les moyens appropriés. Obligation de résultat : l'obligation n'est exécutée que si le résultat est atteint.", r: "Manuel p. 4" },
+        { t: "vf", s: "Quand une règle propre à un contrat spécial déroge au droit commun des contrats, c'est le droit commun qui s'applique.", a: false, e: "C'est l'inverse : les règles particulières l'emportent sur les règles générales (specialia generalibus derogant). Le droit commun s'applique sous leur réserve.", r: "Manuel p. 4" },
+        { t: "vf", s: "L'exigence de bonne foi ne s'applique qu'à l'exécution du contrat, pas à sa négociation.", a: false, e: "Les contrats doivent être négociés, formés et exécutés de bonne foi. Cette exigence est d'ordre public.", r: "Manuel p. 5" },
+        { t: "order", q: "Remets dans l'ordre, du plus large au plus précis", items: ["Droit privé", "Droit civil", "Droit des obligations", "Droit des contrats"], e: "Le droit des contrats est une partie du droit des obligations, branche du droit civil, lui-même branche du droit privé.", r: "Manuel p. 2" }
+      ]
+    },
+    {
+      id: "c1l2",
+      title: "Négociation et formation",
+      pages: "p. 5-9",
+      fiche: "Fiche 1",
+      guide: [
+        ["Pourparlers", "Rupture libre mais pas fautive (déloyale, brutale, intention de nuire). On répare les frais engagés, jamais le gain manqué ni la perte de chance de conclure."],
+        ["Information", "Révéler toute information déterminante que l'autre ignore légitimement, sauf l'estimation de la valeur de la prestation. Confidentialité des informations reçues."],
+        ["Offre", "Précise et ferme. Rétractation libre tant qu'elle n'est pas parvenue ; maintien pendant le délai fixé ou raisonnable ; caducité ensuite, ou au décès ou à l'incapacité."],
+        ["Acceptation", "Pure et simple. Le silence ne vaut pas acceptation, sauf loi, usages, relations d'affaires ou circonstances. Contrat conclu à la réception de l'acceptation."],
+        ["Avant-contrats", "Pacte de préférence : priorité au bénéficiaire. Promesse unilatérale : la révocation pendant le délai d'option n'empêche pas la formation du contrat."]
+      ],
+      annales: [],
+      ex: [
+        { t: "vf", s: "Une partie peut rompre des pourparlers, même avancés, sans l'accord de son partenaire.", a: true, e: "La rupture des négociations est libre. Seule une rupture fautive (déloyale, abusive) engage la responsabilité de son auteur.", r: "Manuel p. 5-6 · Fiche 1" },
+        { t: "qcm", c: "Après 4 mois de négociations, A traite avec un tiers tout en laissant croire à B, jusqu'au bout, que le contrat sera signé.", q: "De quoi B peut-il obtenir réparation ?", o: ["Des frais engagés inutilement", "Du gain qu'il aurait tiré du contrat", "De la perte de chance de conclure", "De rien : la rupture est libre"], a: 0, e: "La rupture déloyale est fautive. Mais la réparation ne couvre jamais la perte des avantages attendus du contrat non conclu, ni la perte de chance de les obtenir.", r: "Manuel p. 6 · Fiche 1" },
+        { t: "vf", s: "Le devoir d'information précontractuelle oblige à révéler à l'autre partie son estimation de la valeur de la prestation.", a: false, e: "Il faut révéler les informations déterminantes que l'autre ignore légitimement, mais pas l'estimation de la valeur de la prestation.", r: "Manuel p. 6-7 · Fiche 1" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "Pour constituer une offre, une proposition doit être…", o: ["Précise et ferme", "Écrite et signée", "Adressée à une personne déterminée", "Assortie d'un délai"], a: 0, e: "L'offre comprend les éléments essentiels du contrat et exprime la volonté d'être lié en cas d'acceptation. Elle peut être faite au public. À défaut, ce n'est qu'une invitation à négocier.", r: "Manuel p. 7 · Fiche 1" },
+        { t: "pairs", p: [["Avant qu'elle parvienne au destinataire", "L'offre peut être librement rétractée"], ["Pendant le délai fixé", "L'offre ne peut pas être rétractée"], ["À l'expiration du délai", "L'offre devient caduque"], ["Silence du destinataire", "Ne vaut pas acceptation, en principe"]], e: "L'offre est aussi caduque en cas d'incapacité ou de décès de son auteur ou de son destinataire.", r: "Manuel p. 7-8 · Fiche 1" },
+        { t: "qcm", c: "Un éditeur envoie chaque mois sa revue avec la mention : « sans refus de votre part, vous serez abonné ». Le destinataire ne répond pas.", q: "Choisis la bonne réponse", o: ["Aucun contrat n'est formé", "Il est abonné par son silence", "Il doit renvoyer les revues", "Le contrat est formé mais annulable"], a: 0, e: "Le silence ne vaut pas acceptation : il est équivoque. L'envoi sans commande préalable est d'ailleurs une pratique interdite.", r: "Manuel p. 8" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "Par exception, le silence vaut acceptation…", o: ["Si les parties l'ont prévu ou si les usages, les relations d'affaires ou les circonstances le justifient", "Après un délai de huit jours", "Dès que l'offre est faite par un professionnel", "Jamais"], a: 0, e: "Le principe reste que qui ne dit mot ne consent pas. Les exceptions viennent de la volonté des parties, des usages, de relations d'affaires antérieures ou des circonstances.", r: "Manuel p. 8 · Fiche 1" },
+        { t: "fill", s: "Le contrat est conclu dès que l'acceptation {0} à l'offrant. Il est réputé conclu au lieu où l'acceptation est {1}.", w: ["parvient", "parvenue"], d: ["est envoyée", "émise"], e: "Le Code civil consacre la théorie de la réception : une révocation de l'offre arrivée avant la réception de l'acceptation est efficace.", r: "Manuel p. 8-9 · Fiche 1" },
+        { t: "pairs", p: [["Délai de réflexion", "Avant son terme, le destinataire ne peut pas accepter"], ["Délai de rétractation", "Avant son terme, on peut retirer son consentement"], ["Clause de dédit", "Permet de se dédire, souvent contre une somme"], ["Pacte de préférence", "Priorité au bénéficiaire si l'on décide de contracter"]], e: "Le pacte violé avec un tiers de mauvaise foi permet la nullité ou la substitution du bénéficiaire ; sinon, seulement des dommages et intérêts.", r: "Manuel p. 9 · Fiche 1" },
+        { t: "qcm", c: "Le promettant révoque sa promesse unilatérale de vente pendant le délai d'option. Le bénéficiaire lève ensuite l'option dans le délai.", q: "Quelle est la conséquence ?", o: ["La vente est quand même formée", "Le bénéficiaire n'a droit qu'à des dommages et intérêts", "La promesse est caduque", "La vente est nulle"], a: 0, e: "La révocation pendant le délai laissé au bénéficiaire n'empêche pas la formation du contrat promis. Le contrat conclu avec un tiers qui connaissait la promesse est nul.", r: "Fiche 1 · Manuel p. 57" }
+      ]
+    },
+    {
+      id: "c1l3",
+      title: "Capacité et formalisme",
+      pages: "p. 9-15",
+      fiche: "Fiche 2",
+      guide: [
+        ["Validité", "Trois conditions : consentement, capacité, contenu licite et certain. La cause a disparu en 2016."],
+        ["Mineurs", "Vie courante : seuls (nullité si lésion). Administration : un parent. Disposition : les deux parents. Actes graves (vente d'immeuble, emprunt) : autorisation du juge."],
+        ["Majeurs protégés", "Tutelle : représentation. Curatelle : assistance pour les actes de disposition. Sauvegarde de justice : capable, mais rescision pour lésion ou réduction pour excès."],
+        ["Jouissance et spécialité", "Incapacités de jouissance toujours spéciales. Personne morale limitée par son objet. Incapacité = nullité relative."],
+        ["Formalisme", "De validité (contrat solennel, nullité), de preuve (écrit au-delà de 1 500 €), de publicité (sinon inopposable aux tiers)."]
+      ],
+      annales: [],
+      ex: [
+        { t: "qcm", q: "Choisis la bonne réponse", c: "Les conditions de validité d'un contrat sont…", o: ["Le consentement, la capacité et un contenu licite et certain", "Le consentement, la capacité, l'objet et la cause", "L'offre, l'acceptation et un écrit", "Le consentement, le prix et un écrit"], a: 0, e: "Depuis 2016, la cause a disparu des conditions de validité, remplacée par le « contenu » du contrat.", r: "Manuel p. 9 · Fiche 2" },
+        { t: "pairs", p: [["Incapacité d'exercice", "Titulaire du droit mais ne peut l'exercer seul"], ["Incapacité de jouissance", "Ne peut pas être titulaire du droit"], ["Tutelle", "Le majeur est représenté"], ["Curatelle", "Le majeur est assisté pour les actes de disposition"]], e: "En curatelle, le majeur passe seul les actes courants et d'administration.", r: "Manuel p. 10-12 · Fiche 2" },
+        { t: "vf", s: "Un mineur non émancipé peut conclure seul les actes de la vie courante, s'ils sont passés à des conditions normales.", a: true, e: "Ces actes sont toutefois annulables s'ils sont lésionnaires pour le mineur.", r: "Manuel p. 10" },
+        { t: "qcm", c: "En administration légale, les deux parents veulent vendre l'appartement dont leur enfant mineur est propriétaire.", q: "Que leur faut-il ?", o: ["L'autorisation du juge des contentieux de la protection", "L'accord d'un seul parent", "Rien : l'accord des deux parents suffit", "La signature du mineur"], a: 0, e: "Les actes de disposition graves (vente d'immeuble, apport d'un immeuble ou d'un fonds, emprunt) exigent toujours l'autorisation du juge, même si les parents sont d'accord.", r: "Manuel p. 10-11" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "L'incapacité de contracter est sanctionnée par…", o: ["La nullité relative", "La nullité absolue", "L'inopposabilité", "La caducité"], a: 0, e: "La règle protège l'incapable : c'est un intérêt privé, donc une nullité relative.", r: "Manuel p. 10 · Fiche 2" },
+        { t: "vf", s: "Les incapacités de jouissance sont toujours spéciales : elles ne visent que certains actes.", a: true, e: "Exemple : le médecin qui a soigné une personne pendant sa dernière maladie ne peut pas recevoir de libéralités d'elle.", r: "Manuel p. 12 · Fiche 2" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "Le principe de spécialité des personnes morales signifie qu'elles…", o: ["Ne peuvent agir que dans la limite de leur objet", "Ne peuvent conclure que des contrats spéciaux", "Sont incapables de contracter", "Doivent toujours contracter par écrit"], a: 0, e: "Leur capacité est limitée par les règles qui leur sont applicables : la loi ou leurs statuts.", r: "Manuel p. 12" },
+        { t: "pairs", p: [["Donation", "Acte notarié à peine de nullité"], ["Convention d'indivision", "Écrit exigé à peine de nullité"], ["CDD non écrit", "Réputé conclu à durée indéterminée"], ["Vente d'immeuble non publiée", "Inopposable aux tiers"]], e: "Le formalisme peut toucher la validité, la preuve ou l'opposabilité ; sa sanction n'est pas toujours la nullité.", r: "Manuel p. 13-15" },
+        { t: "vf", s: "Un contrat portant sur un montant inférieur à 1 500 € peut être prouvé par tous moyens.", a: true, e: "Au-delà de ce seuil, la preuve d'un acte juridique exige en principe un écrit.", r: "Manuel p. 14" },
+        { t: "fill", s: "Lorsque la loi exige un écrit à titre de {0}, son absence entraîne la nullité : le contrat est dit {1}.", w: ["validité", "solennel"], d: ["preuve", "consensuel", "réel"], e: "Si les parties rédigent un écrit sans que la loi l'impose, le contrat reste consensuel.", r: "Manuel p. 13" }
+      ]
+    },
+    {
+      id: "c1l4",
+      title: "Vices du consentement",
+      pages: "p. 15-22",
+      fiche: "Fiche 2",
+      guide: [
+        ["Erreur", "Sur les qualités essentielles de la prestation ou, si le contrat est conclu en considération de la personne, du cocontractant. Excusable et déterminante. L'erreur sur la valeur ou sur les motifs ne suffit pas."],
+        ["Dol", "Manœuvres, mensonges ou silence volontaire (réticence dolosive). Émane du cocontractant ou d'un tiers de connivence. L'erreur provoquée est toujours excusable. Il doit être prouvé."],
+        ["Violence", "Physique ou morale, sur la personne, les biens ou les proches, même par un tiers. Inclut l'abus d'un état de dépendance procurant un avantage manifestement excessif."],
+        ["Sanction", "Nullité relative. Dommages et intérêts en plus, ou à la place, en cas de dol ou de violence."]
+      ],
+      annales: [["2021", "réticence dolosive entre associés"]],
+      ex: [
+        { t: "qcm", q: "Choisis la bonne qualification", c: "Le cédant des parts d'une SARL exploitant une pizzeria a volontairement tu les nuisances causées par l'évacuation des fumées. L'acquéreur les découvre après la cession.", o: ["Réticence dolosive", "Erreur sur la valeur", "Violence économique", "Garantie des vices cachés"], a: 0, e: "Taire volontairement une information qu'on sait déterminante pour l'autre partie est un dol par réticence. Une simple erreur sur la valeur, non provoquée, n'est pas une cause de nullité.", r: "Manuel p. 19-20 · Fiche 2", an: 2021 },
+        { t: "pairs", p: [["Erreur", "Fausse représentation de la réalité"], ["Dol", "Manœuvres, mensonges ou silence volontaire"], ["Violence", "Contrainte qui fait craindre un mal considérable"], ["Abus de dépendance", "Avantage excessif tiré de la dépendance de l'autre"]], r: "Manuel p. 16-21 · Fiche 2" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "Le dol commis par un tiers au contrat entraîne la nullité…", o: ["Seulement s'il est de connivence avec le cocontractant", "Toujours", "Jamais", "Seulement si le tiers est un professionnel"], a: 0, e: "Le dol doit émaner du cocontractant, de son représentant ou préposé, ou d'un tiers de connivence. La violence, elle, entraîne la nullité même si elle vient d'un tiers.", r: "Manuel p. 20 · Fiche 2" },
+        { t: "vf", s: "L'erreur sur la valeur, qui n'est qu'une appréciation économique inexacte à partir de données exactes, n'est pas une cause de nullité.", a: true, e: "En revanche, si l'erreur sur la valeur découle d'une erreur sur une qualité essentielle (terrain qu'on croyait constructible), la nullité est encourue.", r: "Manuel p. 17" },
+        { t: "qcm", c: "Un tailleur achète du velours d'ameublement pour confectionner des vêtements, puis invoque son erreur.", q: "Choisis la bonne réponse", o: ["Pas de nullité : l'erreur est inexcusable", "Nullité : erreur sur les qualités essentielles", "Nullité : erreur sur la valeur", "Nullité : dol du vendeur"], a: 0, e: "L'erreur grossière d'un professionnel dans son domaine est inexcusable. L'appréciation se fait selon les circonstances concrètes.", r: "Manuel p. 18" },
+        { t: "qcm", c: "Une toile est vendue avec la mention « attribuée à Picasso ». On découvre qu'elle n'est pas de lui.", q: "Choisis la bonne réponse", o: ["Pas de nullité : l'aléa sur l'auteur était accepté", "Nullité pour erreur sur les qualités essentielles", "Nullité pour dol", "Rescision pour lésion"], a: 0, e: "La mention marque un aléa entré dans le champ contractuel : l'aléa chasse l'erreur.", r: "Manuel p. 17" },
+        { t: "vf", s: "L'erreur provoquée par un dol est toujours excusable.", a: true, e: "Elle peut porter sur la valeur ou sur les motifs ; il suffit qu'elle ait été déterminante.", r: "Manuel p. 20" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "La violence est une cause de nullité…", o: ["Qu'elle émane du cocontractant ou d'un tiers", "Seulement si elle émane du cocontractant", "Seulement si elle est physique", "Seulement si elle vise le contractant lui-même"], a: 0, e: "Elle peut être physique ou morale et viser la personne, la fortune ou les proches du contractant.", r: "Manuel p. 21 · Fiche 2" },
+        { t: "vf", s: "Menacer son débiteur d'agir en justice s'il ne paie pas constitue une violence.", a: false, e: "La menace d'une voie de droit n'est pas une violence, sauf si elle est détournée de son but ou utilisée pour obtenir un avantage manifestement excessif.", r: "Manuel p. 21 · Fiche 2" },
+        { t: "fill", s: "Le dol est sanctionné par la nullité {0} du contrat, qui doit être {1} par le juge, sauf si les parties la constatent d'un commun accord.", w: ["relative", "prononcée"], d: ["absolue", "automatique", "présumée"], e: "Les vices du consentement protègent un intérêt privé : nullité relative. La victime peut aussi demander des dommages et intérêts.", r: "Manuel p. 16 et 33-34 · Fiche 2" }
+      ]
+    },
+    {
+      id: "c1l5",
+      title: "Contenu du contrat",
+      pages: "p. 22-27",
+      fiche: "Fiche 2",
+      guide: [
+        ["Prestation", "Présente ou future, possible (impossibilité absolue seulement), déterminée ou déterminable."],
+        ["Prix", "Pas forcément fixé à la conclusion (sauf textes spéciaux). Contrat-cadre et prestation de service : fixation unilatérale à motiver ; l'abus ouvre droit à dommages et intérêts et à la résolution."],
+        ["Ordre public", "Le contrat ne peut y déroger ni par ses stipulations ni par son but."],
+        ["Équilibre", "Le défaut d'équivalence n'est pas une cause de nullité, sauf texte. Contrepartie illusoire ou dérisoire : nullité. Lésion : cas limités (vente d'immeuble, 7/12)."],
+        ["Clauses réputées non écrites", "Clause qui prive de sa substance l'obligation essentielle. Clause non négociable d'un contrat d'adhésion créant un déséquilibre significatif."]
+      ],
+      annales: [["2020", "clause déséquilibrée dans un contrat d'adhésion"]],
+      ex: [
+        { t: "qcm", q: "Choisis la bonne réponse", c: "Un contrat porte sur un immeuble à construire. Il est…", o: ["Valable", "Nul faute de contenu existant", "Inopposable aux tiers", "Caduc dès sa conclusion"], a: 0, e: "Les contrats sur des choses futures sont valables. Si la chose ne vient pas à exister sans faute de quiconque, le contrat devient caduc.", r: "Manuel p. 22" },
+        { t: "vf", s: "Un entrepreneur qui n'a pas assez de personnel pour tenir le délai promis a conclu un contrat nul pour contenu impossible.", a: false, e: "Seule l'impossibilité absolue (pour quiconque) rend le contrat nul. Une impossibilité propre au débiteur laisse le contrat valable ; il engage sa responsabilité s'il ne l'exécute pas.", r: "Manuel p. 22-23" },
+        { t: "qcm", c: "Un contrat-cadre laisse le fournisseur fixer seul les prix des commandes. Il en abuse.", q: "Que peut obtenir le client ?", o: ["Des dommages et intérêts et, le cas échéant, la résolution", "La nullité du contrat pour prix indéterminé", "La fixation d'un nouveau prix par le juge", "Rien : le prix est libre"], a: 0, e: "La partie qui fixe le prix doit en motiver le montant en cas de contestation. L'abus est sanctionné par des dommages et intérêts et, le cas échéant, la résolution.", r: "Manuel p. 23 · Fiche 2" },
+        { t: "pairs", p: [["Défaut d'équivalence des prestations", "Pas une cause de nullité, sauf texte"], ["Contrepartie illusoire ou dérisoire", "Nullité du contrat à titre onéreux"], ["Clause vidant l'obligation essentielle", "Réputée non écrite"], ["Vendeur d'immeuble lésé de plus de 7/12", "Rescision pour lésion"]], r: "Manuel p. 24-27 · Fiche 2" },
+        { t: "qcm", c: "Un franchiseur impose des conditions générales non négociables. Une clause, stipulée à son seul profit, crée un déséquilibre significatif entre les droits et obligations des parties.", q: "Quel est le sort de la clause ?", o: ["Elle est réputée non écrite", "Elle entraîne la nullité du contrat", "Elle est valable : liberté contractuelle", "Elle ouvre seulement droit à des dommages et intérêts"], a: 0, e: "Dans un contrat d'adhésion, la clause non négociable qui crée un déséquilibre significatif est réputée non écrite ; le reste du contrat subsiste.", r: "Manuel p. 26 · Fiche 2", an: 2020 },
+        { t: "vf", s: "Dans un contrat d'adhésion, une clause peut être écartée au motif que le prix est inadéquat à la prestation.", a: false, e: "L'appréciation du déséquilibre significatif ne porte ni sur l'objet principal du contrat ni sur l'adéquation du prix à la prestation.", r: "Manuel p. 26" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "La clause de non-concurrence d'un salarié est valable si elle est…", o: ["Limitée dans le temps et l'espace, proportionnée et payée", "Simplement écrite dans le contrat", "Acceptée par le salarié", "Limitée à deux ans"], a: 0, e: "Elle porte atteinte à la liberté de travailler : elle doit être limitée dans le temps et l'espace, proportionnée aux intérêts de l'entreprise et assortie d'une contrepartie pécuniaire.", r: "Manuel p. 24" },
+        { t: "fill", s: "Toute clause qui prive de sa {0} l'obligation {1} du débiteur est réputée non écrite.", w: ["substance", "essentielle"], d: ["valeur", "accessoire", "principale"], e: "C'est la jurisprudence Chronopost consacrée par le Code civil : le transporteur qui promet une livraison rapide ne peut s'exonérer du retard.", r: "Manuel p. 26-27" },
+        { t: "vf", s: "En droit français, la lésion est une cause générale de nullité des contrats.", a: false, e: "La lésion n'est admise que dans des cas prévus par la loi (vente d'immeuble, incapables) ou par la jurisprudence (honoraires excessifs).", r: "Manuel p. 25 · Fiche 2" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "Depuis la réforme de 2016, la cause…", o: ["N'est plus une condition de validité du contrat", "Reste la quatrième condition de validité", "Ne concerne que les contrats d'adhésion", "Est remplacée par l'exigence d'un écrit"], a: 0, e: "On en trouve des traces : respect de l'ordre public, contrepartie non dérisoire, obligation essentielle, clauses abusives.", r: "Manuel p. 27" }
+      ]
+    },
+    {
+      id: "c1l6",
+      title: "Force obligatoire",
+      pages: "p. 27-33 et 38-39",
+      fiche: "Fiche 3",
+      guide: [
+        ["Force obligatoire", "Le contrat est la loi des parties : pas de modification ni de rupture unilatérale, et le juge ne le réécrit pas."],
+        ["Effet relatif et opposabilité", "Le contrat n'oblige que les parties, mais les tiers doivent respecter la situation qu'il crée. Exceptions : stipulation pour autrui, action directe, transferts légaux."],
+        ["Interprétation", "Commune intention des parties. Dans le doute : contre le créancier et pour le débiteur (gré à gré), contre celui qui l'a proposé (adhésion)."],
+        ["Durée", "CDI : résiliation unilatérale avec préavis raisonnable. CDD : irrévocable avant le terme. Tacite reconduction sans durée = nouveau CDI."],
+        ["Imprévision", "Changement imprévisible rendant l'exécution excessivement onéreuse : renégociation (en continuant d'exécuter), puis accord, puis juge."]
+      ],
+      annales: [],
+      ex: [
+        { t: "qcm", q: "Choisis le bon principe", c: "« Les contrats légalement formés tiennent lieu de loi à ceux qui les ont faits. »", o: ["La force obligatoire", "L'effet relatif", "Le consensualisme", "L'opposabilité"], a: 0, e: "Les parties doivent respecter la parole donnée : aucune ne peut seule rompre ou modifier le contrat.", r: "Manuel p. 27 · Fiche 3" },
+        { t: "qcm", c: "Une dirigeante souscrit une assurance-décès : l'assureur s'engage à verser le capital à son fils si elle décède.", q: "Quel mécanisme permet au fils, tiers au contrat, d'en exiger l'exécution ?", o: ["La stipulation pour autrui", "L'action oblique", "L'action paulienne", "La promesse de porte-fort"], a: 0, e: "Le stipulant obtient du promettant un engagement au profit d'un tiers bénéficiaire, qui peut agir directement contre le promettant une fois qu'il a accepté.", r: "Manuel p. 28 · Fiche 3" },
+        { t: "pairs", p: [["Action oblique", "Exercer les droits de son débiteur négligent"], ["Action paulienne", "Faire déclarer inopposable un acte frauduleux"], ["Action directe", "Le sous-traitant réclame le paiement au maître de l'ouvrage"], ["Promesse de porte-fort", "Promettre l'engagement d'un tiers"]], e: "Si le tiers refuse de ratifier, le porte-fort doit des dommages et intérêts.", r: "Manuel p. 28 · Fiche 3" },
+        { t: "vf", s: "Un tiers à un contrat peut invoquer, sur le fondement délictuel, un manquement contractuel dès lors qu'il lui a causé un dommage.", a: true, e: "C'est la position de l'assemblée plénière de la Cour de cassation, réitérée en 2020.", r: "Manuel p. 30 · Fiche 3" },
+        { t: "qcm", c: "Un franchisé quitte son réseau et rejoint un concurrent malgré une clause de non-réaffiliation. Le nouveau franchiseur n'a rien vérifié.", q: "Sur quel terrain l'ancien franchiseur peut-il agir contre le nouveau ?", o: ["La responsabilité délictuelle", "La responsabilité contractuelle", "Aucun : effet relatif du contrat", "La nullité du nouveau contrat"], a: 0, e: "Le contrat est opposable aux tiers : c'est un fait qu'ils doivent respecter. Le tiers complice de sa violation engage sa responsabilité délictuelle, pas contractuelle.", r: "Manuel p. 29 · Fiche 3" },
+        { t: "vf", s: "Dans le doute, un contrat d'adhésion s'interprète contre celui qui l'a proposé.", a: true, e: "Le contrat de gré à gré, lui, s'interprète dans le doute contre le créancier et en faveur du débiteur.", r: "Manuel p. 30 · Fiche 3" },
+        { t: "order", q: "Remets dans l'ordre les étapes de l'imprévision", items: ["Demander une renégociation, en continuant d'exécuter", "En cas d'échec : résolution ou adaptation d'un commun accord", "À défaut d'accord dans un délai raisonnable : une partie saisit le juge", "Le juge révise le contrat ou y met fin"], e: "Le changement de circonstances doit être imprévisible et rendre l'exécution excessivement onéreuse pour une partie qui n'en avait pas accepté le risque.", r: "Manuel p. 38-39 · Fiche 3" },
+        { t: "vf", s: "Pendant la renégociation pour imprévision, la partie qui la demande peut suspendre l'exécution de ses obligations.", a: false, e: "Elle continue à exécuter ses obligations durant la renégociation.", r: "Manuel p. 38 · Fiche 3" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "Un contrat à durée indéterminée…", o: ["Peut être résilié unilatéralement avec un préavis raisonnable", "Ne peut jamais être rompu sans l'accord de l'autre", "Est nul car perpétuel", "Prend fin automatiquement au bout de cinq ans"], a: 0, e: "Les engagements perpétuels sont prohibés. Le juge ne contrôle pas les motifs de la rupture mais ses circonstances : préavis, confiance trompée, investissements imposés non amortis.", r: "Manuel p. 31 · Fiche 3" },
+        { t: "fill", s: "Une clause de tacite reconduction qui ne précise pas de durée donne naissance à un contrat à durée {0}. La résiliation d'un CDI ne produit d'effet que pour l'{1}.", w: ["indéterminée", "avenir"], d: ["déterminée", "passé"], e: "La résiliation n'est pas rétroactive. Un contrat à durée déterminée, lui, ne peut être rompu avant son terme sauf clause ou texte.", r: "Manuel p. 31-32 · Fiche 3" }
+      ]
+    },
+    {
+      id: "c1l7",
+      title: "Nullité et caducité",
+      pages: "p. 33-37",
+      fiche: "Fiche 2",
+      guide: [
+        ["Absolue ou relative", "Selon l'intérêt protégé. Absolue (intérêt général) : toute personne intéressée et le ministère public, pas de confirmation. Relative (intérêt privé) : la partie protégée, confirmation possible."],
+        ["Prescription", "5 ans à partir du jour où l'on a connu les faits (découverte de l'erreur ou du dol, fin de la violence), dans la limite de 20 ans."],
+        ["Confirmation et action interrogatoire", "On peut sommer par écrit celui qui pourrait invoquer la nullité relative de confirmer ou d'agir dans les 6 mois ; à défaut, contrat réputé confirmé."],
+        ["Effets", "Anéantissement rétroactif et restitutions. Limites : incapable (ce qui a tourné à son profit), turpitude. Dommages et intérêts seulement en cas de faute."],
+        ["Caducité", "Disparition d'un élément essentiel après la formation. Dans un ensemble contractuel, seulement si l'autre partie connaissait l'opération d'ensemble."]
+      ],
+      annales: [],
+      ex: [
+        { t: "pairs", p: [["Nullité absolue", "Protège l'intérêt général"], ["Nullité relative", "Protège un intérêt privé"], ["Confirmation", "Renoncer à invoquer la nullité relative"], ["Caducité", "Perte d'un élément essentiel après la formation"]], e: "La nullité sanctionne un défaut au moment de la formation ; la caducité, une disparition postérieure.", r: "Manuel p. 33-37 · Fiche 2" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "Qui peut demander la nullité absolue d'un contrat ?", o: ["Toute personne justifiant d'un intérêt, et le ministère public", "Seulement la partie que la règle protège", "Seulement les parties au contrat", "Seulement le ministère public"], a: 0, e: "La nullité relative, elle, ne peut être demandée que par la partie que la loi entend protéger.", r: "Manuel p. 33 · Fiche 2" },
+        { t: "vf", s: "Un contrat frappé de nullité absolue peut être confirmé par les parties.", a: false, e: "La confirmation n'est possible qu'en cas de nullité relative : la nullité absolue est ouverte aux tiers, que la confirmation ne peut pas lier.", r: "Manuel p. 33 et 35 · Fiche 2" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "L'action en nullité se prescrit par…", o: ["5 ans", "2 ans", "10 ans", "30 ans"], a: 0, e: "Le délai court du jour où le titulaire a connu ou aurait dû connaître les faits, sans dépasser 20 ans après la naissance du droit.", r: "Manuel p. 35 · Fiche 2" },
+        { t: "qcm", c: "A sait que B pourrait invoquer une cause de nullité relative, qui a cessé. A veut être fixé sans attendre cinq ans.", q: "Que peut faire A ?", o: ["Demander par écrit à B de confirmer ou d'agir en nullité dans les 6 mois", "Demander au juge de confirmer le contrat", "Résoudre le contrat par notification", "Rien : il doit attendre la prescription"], a: 0, e: "C'est l'action interrogatoire. L'écrit doit préciser qu'à défaut d'action en nullité dans les 6 mois, le contrat sera réputé confirmé.", r: "Manuel p. 36 · Fiche 2" },
+        { t: "vf", s: "L'exception de nullité est perpétuelle, même si le contrat a déjà reçu un commencement d'exécution.", a: false, e: "Opposée en défense, elle échappe à la prescription, mais seulement si le contrat n'a reçu aucun commencement d'exécution.", r: "Manuel p. 35 · Fiche 2" },
+        { t: "qcm", c: "Un bail d'habitation est annulé après deux ans d'occupation.", q: "Comment se font les restitutions ?", o: ["Le bailleur rend les loyers, le locataire doit une indemnité d'occupation", "Aucune restitution n'est due", "Le locataire récupère les loyers sans rien devoir", "Chacun garde ce qu'il a reçu, sauf faute"], a: 0, e: "La jouissance ne peut pas être rendue en nature : elle se restitue en valeur, par une indemnité d'occupation fixée d'après la valeur locative réelle.", r: "Manuel p. 36" },
+        { t: "fill", s: "La nullité d'une clause n'entraîne celle du contrat entier que si la clause a été {0} de l'engagement. Quand la loi répute une clause non écrite, le contrat est {1}.", w: ["déterminante", "maintenu"], d: ["accessoire", "annulé", "résolu"], e: "La clause réputée non écrite est simplement effacée ; le reste du contrat continue de s'appliquer.", r: "Manuel p. 37 · Fiche 2" },
+        { t: "vf", s: "La caducité d'un contrat faisant partie d'un ensemble contractuel peut être invoquée contre un contractant qui ignorait l'opération d'ensemble.", a: false, e: "Elle n'intervient que si le contractant contre lequel elle est invoquée connaissait l'existence de l'opération d'ensemble lorsqu'il a consenti.", r: "Manuel p. 37 · Fiche 2" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "La nullité d'un contrat donne droit à des dommages et intérêts…", o: ["Seulement si une faute ayant causé un préjudice est à son origine", "Toujours", "Jamais", "Seulement en cas de nullité absolue"], a: 0, e: "La nullité efface le contrat ; la réparation suppose en plus une faute, un préjudice et un lien de causalité.", r: "Manuel p. 37" }
+      ]
+    },
+    {
+      id: "c1l8",
+      title: "Exception, résolution, exécution forcée",
+      pages: "p. 42-46 et 49",
+      fiche: "Fiche 4",
+      guide: [
+        ["Cinq sanctions", "Exception d'inexécution, exécution forcée en nature, réduction du prix, résolution, dommages et intérêts. Cumulables si compatibles."],
+        ["Exception d'inexécution", "Contrat synallagmatique, inexécution suffisamment grave. Possible par anticipation si l'inexécution à venir est manifeste et grave : notifier au plus vite."],
+        ["Résolution", "Judiciaire (inexécution suffisamment grave), unilatérale par notification après mise en demeure, aux risques du créancier, ou par clause résolutoire."],
+        ["Exécution forcée", "De droit après mise en demeure, sauf impossibilité ou coût manifestement disproportionné. Remplacement par un tiers à coût raisonnable ; destruction sur autorisation du juge."],
+        ["Réduction du prix", "Exécution imparfaite : après mise en demeure, le créancier qui n'a pas payé notifie une réduction proportionnelle ; s'il a payé, il demande au juge à défaut d'accord."]
+      ],
+      annales: [["2021", "résolution judiciaire pour défaut de livraison"], ["2022", "exception d'inexécution face à un retard de chantier"]],
+      ex: [
+        { t: "pairs", p: [["Exception d'inexécution", "Suspendre sa propre prestation"], ["Exécution forcée en nature", "Obtenir la prestation promise elle-même"], ["Réduction du prix", "Payer moins pour une exécution imparfaite"], ["Résolution", "Mettre fin au contrat"]], e: "Les sanctions compatibles se cumulent, et des dommages et intérêts peuvent toujours s'y ajouter.", r: "Manuel p. 42 · Fiche 4" },
+        { t: "qcm", c: "Un constructeur ne termine pas le dernier étage du futur siège social dans le délai : six mois de retard, alors que le client a déjà vendu ses anciens locaux.", q: "Le client peut-il refuser de payer l'échéance suivante ?", o: ["Oui : exception d'inexécution, l'inexécution est grave", "Non : il doit payer puis agir en justice", "Oui, mais seulement avec l'autorisation du juge", "Non : l'exception ne vaut que pour les contrats unilatéraux"], a: 0, e: "Une partie peut refuser d'exécuter son obligation si l'autre n'exécute pas la sienne et que cette inexécution est suffisamment grave. Pas besoin de juge.", r: "Manuel p. 42-43 · Fiche 4", an: 2022 },
+        { t: "vf", s: "Un locataire peut suspendre le paiement de ses loyers parce que des travaux promis n'ont pas été faits, même s'il jouit normalement des lieux.", a: false, e: "L'exception d'inexécution suppose une inexécution suffisamment grave et une réaction proportionnée. Ici, la jouissance des lieux n'est pas atteinte.", r: "Manuel p. 43" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "Pour suspendre son exécution face à un risque manifeste que l'autre ne s'exécute pas à l'échéance, il faut…", o: ["Des conséquences suffisamment graves et une notification au plus vite", "L'autorisation préalable du juge", "Une clause expresse dans le contrat", "Une mise en demeure restée sans effet pendant un mois"], a: 0, e: "C'est l'exception d'inexécution par anticipation, à manier avec prudence.", r: "Manuel p. 43 · Fiche 4" },
+        { t: "qcm", c: "Un vendeur ne livre pas, dans le délai convenu, les 100 véhicules commandés. L'acheteur demande la résolution judiciaire.", q: "Le juge peut-il la prononcer ?", o: ["Oui : la délivrance est essentielle, l'inexécution est grave", "Non : il faut une clause résolutoire", "Non : seule l'exécution forcée est possible", "Non : il doit d'abord accorder un délai au vendeur"], a: 0, e: "La résolution judiciaire suppose une inexécution suffisamment grave, appréciée souverainement par le juge, qui peut aussi accorder un délai ou des dommages et intérêts.", r: "Manuel p. 43-44 · Fiche 4", an: 2021 },
+        { t: "order", q: "Remets dans l'ordre la résolution unilatérale", items: ["Mettre le débiteur en demeure de s'exécuter dans un délai raisonnable", "Constater que l'inexécution persiste", "Notifier la résolution et ses motifs", "En cas de contestation, prouver la gravité de l'inexécution"], e: "Sauf urgence, la mise en demeure est préalable et doit annoncer la résolution. Le créancier agit à ses risques et périls.", r: "Manuel p. 44 · Fiche 4" },
+        { t: "vf", s: "Saisi d'une clause résolutoire claire, le juge peut refuser la résolution s'il estime l'inexécution peu grave.", a: false, e: "Il ne contrôle pas la gravité : il vérifie seulement que la clause s'applique et qu'elle est mise en œuvre de bonne foi. Il retrouve ses pouvoirs si la clause est équivoque.", r: "Manuel p. 45 · Fiche 4" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "L'exécution forcée en nature est écartée lorsque…", o: ["Elle est impossible ou d'un coût manifestement disproportionné", "Le débiteur préfère payer des dommages et intérêts", "L'inexécution est légère", "Le contrat est à exécution successive"], a: 0, e: "Elle est de droit après mise en demeure, que l'inexécution soit légère ou grave, sauf impossibilité ou disproportion manifeste entre son coût pour le débiteur de bonne foi et son intérêt pour le créancier.", r: "Manuel p. 45-46 · Fiche 4" },
+        { t: "fill", s: "Après mise en demeure, le créancier peut faire exécuter lui-même l'obligation dans un délai et à un coût {0} ; pour détruire ce qui a été fait en violation, il lui faut l'autorisation {1} du juge.", w: ["raisonnables", "préalable"], d: ["libres", "postérieure"], e: "Il peut demander au débiteur le remboursement des sommes engagées, ou au juge qu'il les avance.", r: "Manuel p. 45-46 · Fiche 4" },
+        { t: "qcm", c: "La prestation est exécutée imparfaitement. Le client n'a encore rien payé.", q: "Comment obtenir une réduction du prix ?", o: ["Mettre en demeure, puis notifier sa décision de réduire proportionnellement le prix", "Saisir obligatoirement le juge", "Retenir l'intégralité du prix", "Obtenir l'accord préalable du débiteur"], a: 0, e: "S'il a déjà payé, à défaut d'accord, il doit demander la réduction au juge.", r: "Manuel p. 49 · Fiche 4" }
+      ]
+    },
+    {
+      id: "c1l9",
+      title: "Force majeure et responsabilité",
+      pages: "p. 37-42 et 46-49",
+      fiche: "Fiche 4",
+      guide: [
+        ["Force majeure", "Événement échappant au contrôle du débiteur, raisonnablement imprévisible lors de la conclusion, dont les effets ne peuvent être évités."],
+        ["Effets", "Empêchement temporaire : suspension. Définitif : résolution de plein droit, sans dommages et intérêts. Risques : sur le débiteur de la chose, ou sur le propriétaire si le contrat transfère la propriété."],
+        ["Imprévision", "Plus onéreux n'est pas impossible : une crise économique relève de l'imprévision, pas de la force majeure."],
+        ["Responsabilité", "Inexécution, préjudice prévisible (sauf faute lourde ou dolosive), lien de causalité. Résultat : faute présumée. Moyens : le créancier la prouve."],
+        ["Clauses", "Limitative valable, sauf obligation essentielle, dol, faute lourde ou dommage corporel. Clause pénale : forfait, que le juge peut réduire ou augmenter."]
+      ],
+      annales: [],
+      ex: [
+        { t: "qcm", q: "Choisis la bonne réponse", c: "Il y a force majeure en matière contractuelle lorsque l'événement…", o: ["Échappe au contrôle du débiteur, était raisonnablement imprévisible et ses effets inévitables", "Est extérieur, rare et coûteux", "Rend l'exécution plus onéreuse", "Survient après la conclusion du contrat"], a: 0, e: "L'imprévisibilité s'apprécie au moment de la conclusion du contrat ; l'irrésistibilité suppose que l'exécution soit empêchée.", r: "Manuel p. 40 · Fiche 4" },
+        { t: "vf", s: "Une crise économique qui rend l'exécution beaucoup plus coûteuse constitue un cas de force majeure.", a: false, e: "L'exécution devient plus difficile, pas impossible : c'est le terrain de l'imprévision.", r: "Manuel p. 38" },
+        { t: "qcm", c: "Un fabricant ne peut pas livrer à temps à cause de la panne prolongée de sa machine de production.", q: "Peut-il invoquer la force majeure ?", o: ["Non : la panne n'est pas extérieure à son entreprise", "Oui : la panne était imprévisible", "Oui : l'exécution est devenue impossible", "Oui, s'il prévient le client"], a: 0, e: "Quand l'inexécution vient d'une chose utilisée pour exécuter le contrat, la jurisprudence exige un événement extérieur au débiteur.", r: "Manuel p. 41" },
+        { t: "pairs", p: [["Empêchement temporaire", "L'exécution est suspendue"], ["Empêchement définitif", "Résolution de plein droit"], ["Res perit debitori", "Le débiteur de la chose supporte la perte"], ["Res perit domino", "Le propriétaire supporte la perte"]], e: "La théorie des risques n'est pas d'ordre public : le contrat peut l'aménager.", r: "Manuel p. 41-42 · Fiche 4" },
+        { t: "qcm", c: "Un entrepôt vendu est détruit par un incendie fortuit entre la vente et la remise des clés. Le vendeur n'avait pas été mis en demeure de livrer.", q: "Qui supporte la perte ?", o: ["L'acheteur, propriétaire dès la vente, qui doit payer le prix", "Le vendeur, qui doit rembourser", "Les deux, à parts égales", "Personne : la vente est nulle"], a: 0, e: "Dans les contrats translatifs de propriété, les risques suivent la propriété. Si le vendeur avait été mis en demeure de livrer, ils seraient pour lui.", r: "Manuel p. 42 · Fiche 4" },
+        { t: "pairs", p: [["Obligation de résultat", "Faute présumée : exonération par force majeure ou faute du créancier"], ["Obligation de moyens", "Le créancier doit prouver la faute du débiteur"], ["Faute du créancier, cause exclusive", "Exonération totale du débiteur"], ["Faute du créancier et du débiteur", "Partage de responsabilité"]], r: "Manuel p. 47" },
+        { t: "vf", s: "Seul le dommage prévisible lors de la conclusion du contrat est réparable, sauf faute lourde ou dolosive.", a: true, e: "Contracter, c'est prévoir. Le transporteur non informé du contenu précieux d'un colis n'en répond pas, sauf faute lourde.", r: "Manuel p. 48 · Fiche 4" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "Une clause limitative de responsabilité est écartée notamment lorsque…", o: ["Elle vide l'obligation essentielle, ou en cas de dol ou de faute lourde", "Le dommage dépasse 1 500 €", "Le contrat est à durée déterminée", "Le créancier est un professionnel"], a: 0, e: "Elle est aussi écartée pour un dommage corporel, quand la loi l'interdit ou quand elle est abusive face à un consommateur.", r: "Manuel p. 48-49 · Fiche 4" },
+        { t: "qcm", q: "Choisis la bonne réponse", c: "Face à une clause pénale, le juge peut…", o: ["Réduire ou augmenter une pénalité manifestement excessive ou dérisoire", "Seulement la réduire", "Jamais la modifier", "La remplacer par le préjudice réellement prouvé"], a: 0, e: "Il peut aussi la réviser en cas d'inexécution partielle. Sauf clause contraire, une mise en demeure préalable est nécessaire.", r: "Manuel p. 49 · Fiche 4" },
+        { t: "fill", s: "La clause pénale évalue {0} les dommages et intérêts dus en cas d'inexécution ; le créancier n'a pas à prouver son {1}.", w: ["forfaitairement", "préjudice"], d: ["librement", "identité"], e: "Elle a une fonction comminatoire : son montant pousse le débiteur à exécuter.", r: "Manuel p. 49 · Fiche 4" }
+      ]
+    }
+  ]
+});
+
+/* Les 21 chapitres du manuel, pour la maîtrise par chapitre (les suivants arriveront plus tard). */
+window.DSCGO_ALL = [
+  "Éléments généraux sur les contrats", "Diversité des contrats", "Droit pénal", "Concurrence",
+  "Administration fiscale", "Environnement", "Numérique", "Constitution et transformation",
+  "Gouvernance", "Fiscalité internationale", "Outils de financement", "Financements innovants",
+  "Groupes : constitution et vie", "Régime juridique et social des groupes", "Fiscalité des groupes",
+  "Coopération", "Restructurations", "Difficultés", "Transmission", "Fin de l'entreprise", "OSBL"
+];
+
+</script>
+<script>
+{
+/* ---------- données ---------- */
+const CHS = window.DSCGO_CHAPTERS || [];
+const ALL = window.DSCGO_ALL || [];
+const GOAL = 300;            // 5 minutes par jour
+const IVL = [3, 7, 21];      // J+3, J+7, J+21 après chaque réussite ; J+1 après une erreur
+const EX = {};               // id -> {ex, ch, lesson, li}
+CHS.forEach(ch => ch.lessons.forEach((l, li) => l.ex.forEach((ex, i) => { EX[l.id + "e" + i] = { ex, ch, l, li, id: l.id + "e" + i }; })));
+function nodesOf(ch) {
+  const n = [];
+  ch.lessons.forEach((l, i) => {
+    n.push({ kind: "lesson", id: l.id, l, li: i });
+    if (i === 4) n.push({ kind: "rev", id: ch.id + "r1", from: [0, 1, 2, 3, 4] });
+  });
+  n.push({ kind: "rev", id: ch.id + "r2", from: ch.lessons.map((_, i) => i).slice(5) });
+  n.push({ kind: "test", id: ch.id + "t" });
+  return n;
+}
+
+/* ---------- utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const pad = n => String(n).padStart(2, "0");
+const ds = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const today = () => ds(new Date());
+function addDays(s, n) { const [y, m, d] = s.split("-").map(Number); return ds(new Date(y, m - 1, d + n)); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const range = n => Array.from({ length: n }, (_, i) => i);
+const now = () => Date.now();
+
+/* ---------- icônes ---------- */
+const I = {
+  check: (s = 32, w = 3.5) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>`,
+  x: (s = 24, w = 3) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+  star: (s = 30) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`,
+  lock: (s = 28) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`,
+  redo: (s = 28) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`,
+  trophy: (s = 30) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>`,
+  book: (s = 24) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/></svg>`,
+  home: (s = 26) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>`,
+  chart: (s = 26) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,
+  clock: (s = 16) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+  cal: (s = 22) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>`,
+  target: (s = 20) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>`,
+  q: (s = 20) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>`,
+  left: (s = 24) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>`,
+  right: (s = 24) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`,
+  sparkle: (s = 14) => `<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>`
+};
+function beaver(w, h, happy) {
+  const arms = happy
+    ? `<ellipse cx="24" cy="62" rx="7" ry="16" fill="#A86B3C" transform="rotate(-28 24 62)"/><ellipse cx="92" cy="62" rx="7" ry="16" fill="#A86B3C" transform="rotate(28 92 62)"/>`
+    : `<ellipse cx="33" cy="98" rx="7" ry="5" fill="#A86B3C"/><ellipse cx="83" cy="98" rx="7" ry="5" fill="#A86B3C"/>`;
+  const eyes = happy
+    ? `<path d="M42 37q5-6 10 0M64 37q5-6 10 0" stroke="#1F2340" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    : `<circle cx="47" cy="38" r="5.5" fill="#fff"/><circle cx="69" cy="38" r="5.5" fill="#fff"/><circle cx="48" cy="39" r="3" fill="#1F2340"/><circle cx="70" cy="39" r="3" fill="#1F2340"/>`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 120 130" aria-hidden="true"><ellipse cx="92" cy="106" rx="22" ry="11" fill="#6B4226" transform="rotate(-24 92 106)"/><path d="M80 101l18-8M82 109l18-8M87 116l14-6" stroke="#4A2C18" stroke-width="2" stroke-linecap="round"/><path d="M30 94Q30 64 58 64Q86 64 86 94L86 118Q58 126 30 118Z" fill="var(--robe)"/><path d="M52 66h14l-7 18z" fill="#fff"/>${arms}<circle cx="36" cy="22" r="7" fill="#8A5530"/><circle cx="80" cy="22" r="7" fill="#8A5530"/><circle cx="58" cy="42" r="28" fill="#A86B3C"/><ellipse cx="58" cy="53" rx="15" ry="11" fill="#E8C9A0"/>${eyes}<ellipse cx="58" cy="48" rx="5" ry="3.5" fill="#3B2314"/><rect x="53.5" y="56" width="4.5" height="8" rx="1" fill="#FFF8E6"/><rect x="58" y="56" width="4.5" height="8" rx="1" fill="#FFF8E6"/><ellipse cx="46" cy="122" rx="10" ry="5" fill="#6B4226"/><ellipse cx="70" cy="122" rx="10" ry="5" fill="#6B4226"/></svg>`;
+}
+
+/* ---------- état sauvegardé ---------- */
+const DOCS = ["prof", "days"].concat(CHS.map(c => c.id));
+function blank(name) {
+  if (name === "prof") return { sound: true, vib: true, sat: 0, answered: 0, correct: 0 };
+  if (name === "days") return { d: {} };
+  return { lessons: {}, ex: {}, err: {}, test: { passed: false, best: 0, at: 0 } };
+}
+const S = {};
+DOCS.forEach(n => S[n] = blank(n));
+try {
+  const raw = JSON.parse(localStorage.getItem("dscgo-v1") || "null");
+  if (raw) DOCS.forEach(n => { if (raw[n]) S[n] = merge(n, S[n], raw[n]); });
+} catch (e) {}
+
+function merge(name, a, b) {
+  a = a || blank(name); b = b || blank(name);
+  if (name === "prof") {
+    const set = (b.sat || 0) > (a.sat || 0) ? b : a;
+    return { sound: set.sound !== false, vib: set.vib !== false, sat: Math.max(a.sat || 0, b.sat || 0), answered: Math.max(a.answered || 0, b.answered || 0), correct: Math.max(a.correct || 0, b.correct || 0) };
+  }
+  if (name === "days") {
+    const d = Object.assign({}, a.d || {});
+    Object.entries(b.d || {}).forEach(([k, v]) => { d[k] = Math.max(d[k] || 0, v || 0); });
+    return { d };
+  }
+  const out = { lessons: {}, ex: {}, err: {}, test: {} };
+  const L = Object.assign({}, a.lessons || {});
+  Object.entries(b.lessons || {}).forEach(([k, v]) => {
+    const o = L[k] || {};
+    L[k] = { done: !!(o.done || v.done), best: Math.max(o.best || 0, v.best || 0), at: Math.max(o.at || 0, v.at || 0) };
+  });
+  out.lessons = L;
+  const X = Object.assign({}, a.ex || {});
+  Object.entries(b.ex || {}).forEach(([k, v]) => {
+    const o = X[k];
+    if (!o) { X[k] = v; return; }
+    const late = (v.at || 0) > (o.at || 0) ? v : o;
+    X[k] = { ok: Math.max(o.ok || 0, v.ok || 0), ko: Math.max(o.ko || 0, v.ko || 0), last: late.last, at: Math.max(o.at || 0, v.at || 0) };
+  });
+  out.ex = X;
+  const E = Object.assign({}, a.err || {});
+  Object.entries(b.err || {}).forEach(([k, v]) => { const o = E[k]; if (!o || (v.at || 0) > (o.at || 0)) E[k] = v; });
+  out.err = E;
+  const ta = a.test || {}, tb = b.test || {};
+  out.test = { passed: !!(ta.passed || tb.passed), best: Math.max(ta.best || 0, tb.best || 0), at: Math.max(ta.at || 0, tb.at || 0) };
+  return out;
+}
+
+/* ---------- sauvegarde : appareil + base en ligne ---------- */
+const DBS = {};   // name -> {ref, ready, saving, again, timer}
+let synced = false;
+function persistLocal() { try { localStorage.setItem("dscgo-v1", JSON.stringify(S)); } catch (e) {} }
+function touch(name) {
+  persistLocal();
+  gSchedule();
+  const d = DBS[name];
+  if (!d || !d.ready) return;
+  clearTimeout(d.timer);
+  d.timer = setTimeout(() => flush(name), 700);
+}
+async function flush(name) {
+  const d = DBS[name];
+  if (!d || !d.ready) return;
+  if (d.saving) { d.again = true; return; }
+  d.saving = true;
+  try { await d.ref.set(JSON.parse(JSON.stringify(S[name]))); } catch (e) {}
+  d.saving = false;
+  if (d.again) { d.again = false; flush(name); }
+}
+async function initDb() {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if (!db || !user) return;
+    const uid = await user.id();
+    if (!uid) return;
+    DOCS.forEach(name => {
+      const ref = db.doc("data/users/" + uid + "/" + name);
+      const d = DBS[name] = { ref, ready: false, saving: false, again: false, timer: 0 };
+      const take = snap => {
+        if (!snap) return;
+        const cached = !!(snap.metadata && snap.metadata.fromCache);
+        if (!snap.exists && cached) return;
+        const remote = snap.exists ? snap.data() : null;
+        const merged = merge(name, S[name], remote || blank(name));
+        S[name] = merged;
+        const first = !d.ready;
+        d.ready = true;
+        persistLocal();
+        const norm = remote ? merge(name, blank(name), remote) : null;
+        if (!norm || JSON.stringify(norm) !== JSON.stringify(merged)) touch(name);
+        synced = first || synced;
+        if (!V.screen) render();
+      };
+      try {
+        if (typeof ref.onSnapshot === "function") ref.onSnapshot(take, () => {});
+        else ref.get().then(take, () => {});
+      } catch (e) { ref.get().then(take, () => {}); }
+    });
+  } catch (e) {}
+}
+
+
+/* ---------- sauvegarde Gist GitHub (comme Studyo et Finances) ---------- */
+const G = (() => { try { return JSON.parse(localStorage.getItem("dscgo-gist") || "{}") || {}; } catch (e) { return {}; } })();
+let gState = "", gTimer = 0, gBusy = false, gAgain = false;
+const gOn = () => !!(G.token && G.id);
+const gHead = () => ({ Authorization: "Bearer " + G.token, Accept: "application/vnd.github+json", "Content-Type": "application/json" });
+function gSave() { try { localStorage.setItem("dscgo-gist", JSON.stringify(G)); } catch (e) {} }
+function gSchedule() { if (!gOn()) return; clearTimeout(gTimer); gTimer = setTimeout(gPush, 2500); }
+async function gPull() {
+  if (!gOn()) return;
+  try {
+    const r = await fetch("https://api.github.com/gists/" + encodeURIComponent(G.id), { headers: gHead(), cache: "no-store" });
+    if (!r.ok) throw new Error(String(r.status));
+    const j = await r.json();
+    const f = j.files && j.files["dscgo.json"];
+    let remote = null;
+    if (f) remote = JSON.parse(f.truncated ? await (await fetch(f.raw_url, { cache: "no-store" })).text() : f.content);
+    let changed = !remote;
+    DOCS.forEach(n => {
+      const m = merge(n, S[n], remote && remote[n]);
+      if (!remote || JSON.stringify(merge(n, blank(n), remote[n])) !== JSON.stringify(m)) changed = true;
+      S[n] = m;
+    });
+    persistLocal();
+    gState = "ok";
+    if (changed) gPush();
+  } catch (e) { gState = "err"; }
+  if (!V.screen) render();
+}
+async function gPush() {
+  if (!gOn()) return;
+  if (gBusy) { gAgain = true; return; }
+  gBusy = true;
+  try {
+    const r = await fetch("https://api.github.com/gists/" + encodeURIComponent(G.id), { method: "PATCH", headers: gHead(), body: JSON.stringify({ files: { "dscgo.json": { content: JSON.stringify(S) } } }) });
+    gState = r.ok ? "ok" : "err";
+  } catch (e) { gState = "err"; }
+  gBusy = false;
+  if (gAgain) { gAgain = false; gPush(); }
+  if (V.tab === "stats" && !V.screen) render();
+}
+async function gCreate() {
+  try {
+    const r = await fetch("https://api.github.com/gists", { method: "POST", headers: gHead(), body: JSON.stringify({ description: "DSCGO", public: false, files: { "dscgo.json": { content: JSON.stringify(S) } } }) });
+    if (!r.ok) throw new Error(String(r.status));
+    const j = await r.json();
+    G.id = j.id; gSave(); gState = "ok";
+  } catch (e) { gState = "err"; }
+  render();
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && gOn() && !V.sess) gPull(); });
+
+/* ---------- calculs ---------- */
+function chap(id) { return CHS.find(c => c.id === id) || CHS[0]; }
+function exIds(ch) { return Object.values(EX).filter(x => x.ch === ch).map(x => x.id); }
+function activeErr(chId, id) { const e = S[chId].err[id]; return e && !e.gone ? e : null; }
+function mastery(ch) {
+  const ids = exIds(ch);
+  if (!ids.length) return 0;
+  const st = S[ch.id];
+  const m = ids.filter(id => st.ex[id] && st.ex[id].last === 1 && !activeErr(ch.id, id)).length;
+  return Math.round(m * 100 / ids.length);
+}
+function dueErrors() {
+  const t = today(), out = [];
+  CHS.forEach(ch => Object.entries(S[ch.id].err).forEach(([id, e]) => { if (!e.gone && EX[id] && e.due <= t) out.push(id); }));
+  return out;
+}
+function allErrors() {
+  const out = [];
+  CHS.forEach(ch => Object.entries(S[ch.id].err).forEach(([id, e]) => { if (!e.gone && EX[id]) out.push({ id, e, ch }); }));
+  return out.sort((a, b) => a.e.due < b.e.due ? -1 : a.e.due > b.e.due ? 1 : 0);
+}
+function nodeDone(ch, n) {
+  const st = S[ch.id];
+  if (n.kind === "test") return !!st.test.passed;
+  return !!(st.lessons[n.id] && st.lessons[n.id].done) || !!st.test.passed;
+}
+function curIndex(ch) { const ns = nodesOf(ch); const i = ns.findIndex(n => !nodeDone(ch, n)); return i < 0 ? ns.length : i; }
+function todaySecs() { return S.days.d[today()] || 0; }
+function exLabel(ex) {
+  if (ex.t === "qcm") return ex.c || ex.q;
+  if (ex.t === "vf") return ex.s;
+  if (ex.t === "pairs") return "Associer : " + ex.p.map(p => p[0]).join(", ");
+  if (ex.t === "fill") return ex.s.replace(/\{\d\}/g, "…");
+  return ex.q;
+}
+
+/* ---------- sons et vibrations ---------- */
+let AC = null;
+function ac() {
+  try {
+    if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); }
+    if (AC && AC.state === "suspended") AC.resume().catch(() => {});
+  } catch (e) { AC = null; }
+  return AC;
+}
+function tone(f, t0, dur, type, vol) {
+  const a = ac(); if (!a) return;
+  try {
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+    o.type = type || "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.03);
+  } catch (e) {}
+}
+const sfx = {
+  ok() { if (!S.prof.sound) return; tone(784, 0, .13); tone(1175, .1, .22); },
+  ko() { if (!S.prof.sound) return; tone(220, 0, .2, "square", .05); tone(175, .13, .26, "square", .045); },
+  done() { if (!S.prof.sound) return; [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .11, .24)); },
+  tap() { if (!S.prof.sound) return; tone(520, 0, .05, "sine", .035); }
+};
+function vib(p) { try { if (S.prof.vib && navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+/* ---------- vue ---------- */
+const V = { tab: "path", screen: null, sel: null, guide: null, sess: null, end: null, cal: null, dlg: null };
+let scrollMem = {}, wantFocusCur = true;
+
+function render() {
+  const app = $("#app");
+  const sc = app.querySelector(".scroll, .end");
+  if (sc && sc.dataset.k) scrollMem[sc.dataset.k] = sc.scrollTop;
+  let html = "";
+  if (V.screen === "sess") html = viewSession();
+  else if (V.screen === "end") html = viewEnd();
+  else if (V.screen === "guide") html = viewGuide();
+  else html = viewTab();
+  app.innerHTML = html;
+  const nsc = app.querySelector(".scroll, .end");
+  if (nsc && nsc.dataset.k && scrollMem[nsc.dataset.k] != null) nsc.scrollTop = scrollMem[nsc.dataset.k];
+  if (V.screen === "sess" && V.sess && V.sess.phase === "fb" && !V.dlg) {
+    const nb = app.querySelector('[data-a="next"]');
+    if (nb) { try { nb.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  if (!V.screen && V.tab === "path" && wantFocusCur) {
+    wantFocusCur = false;
+    const c = app.querySelector("[data-cur]");
+    if (c && nsc) nsc.scrollTop = Math.max(0, nsc.scrollTop + c.getBoundingClientRect().top - nsc.getBoundingClientRect().top - nsc.clientHeight / 2 + 60);
+  }
+}
+
+function header() {
+  const ch = CHS[0];
+  const m = Math.min(5, Math.floor(todaySecs() / 60));
+  const goal = todaySecs() >= GOAL;
+  const due = dueErrors().length;
+  return `<header class="top"><span class="logo">DSCGO</span><div class="pills">
+    <span class="pill ${goal ? "p-ok" : "p-n"}" title="Objectif du jour">${goal ? I.check(16, 3) : I.clock()}${m}/5 min</span>
+    <span class="pill p-pri" title="Maîtrise du chapitre 1">${I.chart(16)}${mastery(ch)} %</span>
+    <span class="pill ${due ? "p-ko" : "p-n"}" title="Erreurs à revoir aujourd'hui">${I.redo(16)}${due}</span>
+  </div></header>`;
+}
+function nav() {
+  const t = [["path", "Parcours", I.home()], ["fiches", "Fiches", I.book(26)], ["errors", "Erreurs", I.redo(26)], ["stats", "Stats", I.chart()]];
+  return `<nav class="nav">${t.map(([k, l, i]) => `<button data-a="tab" data-v="${k}" ${V.tab === k ? 'aria-current="page"' : ""}>${i}${l}</button>`).join("")}</nav>`;
+}
+function viewTab() {
+  let body = "";
+  if (V.tab === "path") body = viewPath();
+  else if (V.tab === "fiches") body = viewFiches();
+  else if (V.tab === "errors") body = viewErrors();
+  else body = viewStats();
+  return header() + `<main class="scroll" data-k="${V.tab}">${body}</main>` + nav();
+}
+
+/* ---------- parcours ---------- */
+const OFF = [45, 85, 45, -45, -85, -45];
+function selOf(ch) {
+  const ns = nodesOf(ch), ci = curIndex(ch);
+  if (V.sel === "none") return null;
+  if (V.sel && ns.some(n => n.id === V.sel)) return V.sel;
+  return ns[ci] ? ns[ci].id : null;
+}
+function viewPath() {
+  return CHS.map(ch => {
+    const ns = nodesOf(ch);
+    const ci = curIndex(ch);
+    const sel = selOf(ch);
+    const nLessons = ch.lessons.length;
+    const parts = ns.map((n, i) => {
+      const o = OFF[i % OFF.length];
+      const top = 22 + i * 104;
+      const done = nodeDone(ch, n);
+      const cur = i === ci;
+      const locked = i > ci;
+      let cls = "node " + (done ? "n-done" : cur ? "n-cur" : "n-lock") + (n.kind === "test" ? " n-test" : "");
+      let icon = done ? I.check() : n.kind === "test" ? I.trophy() : n.kind === "rev" ? I.redo() : cur ? I.star() : I.lock();
+      if (n.kind === "test" && !done) cls = "node n-test " + (cur ? "n-cur" : "n-lock");
+      const title = n.kind === "lesson" ? n.l.title : n.kind === "rev" ? "Révision" : "Test du chapitre";
+      const label = (n.kind === "lesson" ? "Leçon " + (n.li + 1) + ", " : "") + title + (done ? ", terminé" : cur ? ", à faire" : ", verrouillé");
+      const side = o > 0 ? "l" : "r";
+      const pos = side === "l" ? `right:calc(50% - ${o}px + 48px);text-align:right;left:12px` : `left:calc(50% + ${o}px + 48px);right:12px`;
+      let out = cur ? `<div class="ring" style="left:calc(50% + ${o}px - 46px);top:${top - 10}px" aria-hidden="true"></div>` : "";
+      out += `<button class="${cls}" style="left:calc(50% + ${o}px - 36px);top:${top}px" data-a="node" data-v="${n.id}" aria-label="${esc(label)}" ${cur ? "data-cur" : ""} aria-expanded="${sel === n.id}">${icon}</button>`;
+      if (sel === n.id) {
+        let eb, btn = "", extra = "", pc = "";
+        if (n.kind === "lesson") {
+          eb = `LEÇON ${n.li + 1} SUR ${nLessons}`;
+          if (done) { pc = " dn"; btn = `<button class="pb" data-a="start" data-v="${n.id}">REFAIRE</button>`; }
+          else if (cur) btn = `<button class="pb" data-a="start" data-v="${n.id}">COMMENCER</button>`;
+          else pc = " lkp";
+          extra = `<button class="pl" data-a="guide" data-v="${n.id}">Fiche</button>`;
+        } else if (n.kind === "rev") {
+          eb = "RÉVISION";
+          if (done) { pc = " dn"; btn = `<button class="pb" data-a="start" data-v="${n.id}">REFAIRE</button>`; }
+          else if (cur) btn = `<button class="pb" data-a="start" data-v="${n.id}">COMMENCER</button>`;
+          else pc = " lkp";
+        } else {
+          eb = "TEST DU CHAPITRE";
+          if (done) pc = " dn";
+          else if (!cur) pc = " lkp";
+          btn = `<button class="pb" data-a="start" data-v="${n.id}">${done ? "REFAIRE" : cur ? "COMMENCER" : "SAUTER LE CHAPITRE"}</button>`;
+        }
+        const pp = side === "l" ? `right:calc(50% - ${o}px + 48px)` : `left:calc(50% + ${o}px + 48px)`;
+        out += `<div class="pop ${side}${pc}" style="--o:${Math.abs(o)}px;${pp};top:${top - 14}px"><span class="eyebrow">${eb}</span><span class="pt">${esc(title)}</span>${btn || extra ? `<span class="pr">${btn}${extra}</span>` : ""}</div>`;
+      } else {
+        out += `<span class="nl${locked ? " lk" : ""}" style="${pos};top:${top + 24}px">${esc(title)}</span>`;
+      }
+      return out;
+    }).join("");
+    const h = 22 + ns.length * 104 + 10;
+    return `<div class="bwrap"><section class="banner"><div><div class="eyebrow">${esc(ch.part.toUpperCase())} · CHAPITRE ${ch.n}</div><h2>${esc(ch.title)}</h2></div><button data-a="fiches" aria-label="Fiches-guides du chapitre">${I.book()}</button></section></div>
+      <div class="path" style="height:${h}px">${parts}<div class="beaver" style="right:8px;top:${22 + 104 * 2 + 4}px">${beaver(64, 70)}</div></div>`;
+  }).join("") + (ALL[CHS.length] ? `<section class="banner bn-lock"><div><div class="eyebrow">CHAPITRE ${CHS.length + 1}</div><h2>${esc(ALL[CHS.length])}</h2></div><span aria-label="Verrouillé" role="img" style="flex:none;width:48px;display:flex;justify-content:center">${I.lock()}</span></section>` : "");
+}
+
+/* ---------- fiches ---------- */
+function viewFiches() {
+  return CHS.map(ch => {
+    const ci = curIndex(ch), ns = nodesOf(ch);
+    return `<h2 class="sec-t">CHAPITRE ${ch.n} · ${esc(ch.title.toUpperCase())}</h2><div class="list">${ch.lessons.map((l, i) => {
+      const idx = ns.findIndex(n => n.id === l.id);
+      const done = nodeDone(ch, ns[idx]), open = idx <= ci;
+      const yrs = (l.annales || []).map(a => `<span class="badge bd-gold">${I.trophy(12)}${a[0]}</span>`).join("");
+      return `<button class="card fc" data-a="guide" data-v="${l.id}"><span class="num" style="background:${done ? "var(--gold)" : open ? "var(--pri)" : "var(--lk)"};color:${done || open ? "#fff" : "var(--lki)"}">${done ? I.check(20, 3) : i + 1}</span><span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font-size:16px;font-weight:900">${esc(l.title)}</span><span style="font-size:13px;color:var(--mut)">Manuel ${esc(l.pages)}${l.fiche ? " · " + esc(l.fiche) : ""}</span>${yrs ? `<span style="display:flex;gap:6px">${yrs}</span>` : ""}</span>${I.right(20)}</button>`;
+    }).join("")}</div>`;
+  }).join("");
+}
+function viewGuide() {
+  const ch = CHS.find(c => c.lessons.some(l => l.id === V.guide));
+  const l = ch.lessons.find(x => x.id === V.guide);
+  const ns = nodesOf(ch), idx = ns.findIndex(n => n.id === l.id), ci = curIndex(ch);
+  const done = nodeDone(ch, ns[idx]), open = idx <= ci;
+  const notes = l.guide.map((g, i) => `<article class="card"><h3 style="margin:0;font-size:16px;font-weight:900;color:${i === l.guide.length - 1 && /Sanction/.test(g[0]) ? "var(--kot)" : "var(--prt)"}">${esc(g[0])}</h3><p style="margin:4px 0 0;font-size:14px;line-height:1.45">${esc(g[1])}</p></article>`).join("");
+  const an = (l.annales || []).map(a => `<div class="card" style="display:flex;align-items:center;gap:12px;border-color:var(--gold);background:var(--gs)"><span style="color:var(--gt)">${I.trophy(24)}</span><span style="display:flex;flex-direction:column;gap:2px"><span class="eyebrow" style="color:var(--gt)">TOMBÉ AUX ANNALES</span><span style="font-size:14px;font-weight:800">${esc(a[0])} · ${esc(a[1])}</span></span></div>`).join("");
+  return `<div class="sess-top" style="border-bottom:2px solid var(--line)"><button class="iconbtn" data-a="back" aria-label="Retour">${I.left()}</button><span style="font-size:18px;font-weight:900">Fiche-guide</span></div>
+  <main class="scroll" data-k="g-${l.id}"><section class="gh"><span class="eyebrow" style="color:var(--prt)">CHAPITRE ${ch.n} · LEÇON ${ch.lessons.indexOf(l) + 1}</span><h1 class="h1" style="font-size:24px">${esc(l.title)}</h1><span style="margin-top:6px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--prt)">${I.book(16)}Manuel ${esc(l.pages)}${l.fiche ? " · " + esc(l.fiche) : ""}</span></section>
+  <h2 class="sec-t">L'ESSENTIEL</h2><div class="list">${notes}${an}</div></main>
+  ${open ? `<div class="foot"><button class="btn b-pri" data-a="start" data-v="${l.id}">${done ? "Refaire la leçon" : "Commencer la leçon"}</button></div>` : ""}`;
+}
+
+/* ---------- erreurs ---------- */
+function viewErrors() {
+  const due = dueErrors(), all = allErrors();
+  const items = all.slice(0, 40).map(({ id, e }) => {
+    const x = EX[id];
+    const isDue = e.due <= today();
+    const lbl = isDue ? "AUJOURD'HUI" : e.due === addDays(today(), 1) ? "DEMAIN" : "DANS " + Math.round((new Date(e.due) - new Date(today())) / 864e5) + " J";
+    return `<article class="card err"><span style="font-size:12px;font-weight:800;color:var(--mut)">${esc(x.l.title)}</span><h3>${esc(exLabel(x.ex))}</h3><div class="meta"><span class="badge ${isDue ? "bd-ko" : "bd-n"}">${lbl}</span>${x.ex.an ? `<span class="badge bd-gold">${I.trophy(12)}TOMBÉ ${x.ex.an}</span>` : ""}<span class="dots" role="img" aria-label="Niveau ${e.lvl} sur 4">${range(4).map(i => `<i class="${i < e.lvl ? "on" : ""}"></i>`).join("")}</span></div></article>`;
+  }).join("");
+  return `<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px"><h1 class="h1" style="font-size:24px">Mes erreurs</h1><span class="pill p-n">${all.length} au total</span></div>
+  <section class="rev"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="display:flex;flex-direction:column;gap:2px"><span class="eyebrow">RÉVISION DU JOUR</span><span style="font-size:24px;font-weight:900">${due.length} question${due.length > 1 ? "s" : ""}</span></div>${beaver(52, 56)}</div><button class="btn" data-a="review" ${due.length ? "" : "disabled"}>${due.length ? "Réviser" : "Rien à revoir"}</button></section>
+  <h2 class="sec-t">À REVOIR</h2>${items ? `<div class="list">${items}</div>` : `<div class="empty">Aucune erreur en attente</div>`}`;
+}
+
+/* ---------- statistiques ---------- */
+function viewStats() {
+  const t = today();
+  const cm = V.cal || t.slice(0, 7);
+  const [y, m] = cm.split("-").map(Number);
+  const first = new Date(y, m - 1, 1), nd = new Date(y, m, 0).getDate();
+  const lead = (first.getDay() + 6) % 7;
+  const cells = range(lead).map(() => `<span></span>`);
+  for (let d = 1; d <= nd; d++) {
+    const k = y + "-" + pad(m) + "-" + pad(d), s = S.days.d[k] || 0;
+    const c = s >= GOAL ? "d-goal" : s > 0 ? "d-part" : k > t ? "d-fut" : "";
+    cells.push(`<span class="day ${c}${k === t ? " d-today" : ""}" aria-label="${d}${s >= GOAL ? ", objectif atteint" : s > 0 ? ", entraînement" : ""}">${d}</span>`);
+  }
+  const goalDays = Object.entries(S.days.d).filter(([k, v]) => k.startsWith(cm) && v >= GOAL).length;
+  const rate = S.prof.answered ? Math.round(S.prof.correct * 100 / S.prof.answered) : 0;
+  const monthName = first.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  const mrows = ALL.map((name, i) => {
+    const ch = CHS.find(c => c.n === i + 1);
+    if (!ch) return `<div class="mrow lk"><span>Ch. ${i + 1} · ${esc(name)}</span><span role="img" aria-label="Verrouillé">${I.lock(16)}</span></div>`;
+    const ms = mastery(ch);
+    return `<div style="display:flex;flex-direction:column;gap:6px"><div class="mrow"><span>Ch. ${i + 1} · ${esc(name)}</span><span style="flex:none;color:var(--gt)">${ms} %</span></div><div class="bar" role="progressbar" aria-label="Maîtrise du chapitre ${i + 1}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${ms}"><div style="width:${ms}%"></div></div></div>`;
+  }).join("");
+  return `<div style="padding:16px 20px 12px"><h1 class="h1" style="font-size:24px">Statistiques</h1></div>
+  <div class="tiles3"><div class="tl"><span style="color:var(--okt)">${I.cal(20)}</span><b>${goalDays}</b><span>jours d'objectif</span></div><div class="tl"><span style="color:var(--prt)">${I.target()}</span><b>${rate} %</b><span>de réussite</span></div><div class="tl"><span style="color:var(--gt)">${I.q()}</span><b>${S.prof.answered}</b><span>questions</span></div></div>
+  <section class="cal"><div class="cal-h"><button class="iconbtn" data-a="cal" data-v="-1" aria-label="Mois précédent">${I.left(22)}</button><h2>${esc(monthName)}</h2><button class="iconbtn" data-a="cal" data-v="1" aria-label="Mois suivant">${I.right(22)}</button></div>
+  <div class="cal-g" style="margin-top:4px">${["L", "M", "M", "J", "V", "S", "D"].map(d => `<span class="wd" aria-hidden="true">${d}</span>`).join("")}</div><div class="cal-g" style="margin-top:8px">${cells.join("")}</div></section>
+  <section class="box"><h2>Maîtrise par chapitre</h2>${mrows}</section>
+  <section class="box" style="gap:4px"><h2 style="margin-bottom:4px">Réglages</h2>
+  <button class="sw" role="switch" aria-checked="${S.prof.sound}" data-a="set" data-v="sound">Sons<i></i></button>
+  <button class="sw" role="switch" aria-checked="${S.prof.vib}" data-a="set" data-v="vib">Vibrations<i></i></button></section>
+  <section class="box" style="margin-bottom:24px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2>Sauvegarde Gist</h2><span class="badge ${gState === "ok" ? "bd-pri" : gState === "err" ? "bd-ko" : "bd-n"}">${gState === "ok" ? "SYNCHRONISÉ" : gState === "err" ? "ERREUR" : gOn() ? "EN ATTENTE" : "INACTIVE"}</span></div>
+  <label class="fld">Jeton GitHub<input id="g-token" type="password" autocomplete="off" spellcheck="false" value="${esc(G.token || "")}"></label>
+  <label class="fld">ID du Gist<input id="g-id" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" value="${esc(G.id || "")}"></label>
+  <button class="btn b-pri" data-a="gsave">Synchroniser</button></section>`;
+}
+
+/* ---------- séance ---------- */
+function prepItem(id) {
+  const ex = EX[id].ex, it = { id, st: {} };
+  if (ex.t === "qcm") it.ord = shuffle(range(ex.o.length));
+  if (ex.t === "pairs") { it.lo = shuffle(range(ex.p.length)); it.ro = shuffle(range(ex.p.length)); }
+  if (ex.t === "fill") it.bank = shuffle(ex.w.map((w, i) => ({ w, c: i })).concat(ex.d.map(w => ({ w, c: -1 }))));
+  if (ex.t === "order") it.ord = shuffle(range(ex.items.length));
+  return it;
+}
+function startSession(kind, chId, nodeId) {
+  const ch = chap(chId);
+  let ids = [];
+  if (kind === "lesson") {
+    const l = ch.lessons.find(x => x.id === nodeId);
+    ids = l.ex.map((_, i) => l.id + "e" + i);
+  } else if (kind === "rev") {
+    const n = nodesOf(ch).find(x => x.id === nodeId);
+    const pool = n.from.flatMap(li => ch.lessons[li].ex.map((_, i) => ch.lessons[li].id + "e" + i));
+    const errs = pool.filter(id => activeErr(ch.id, id)).sort((a, b) => (S[ch.id].err[a].due < S[ch.id].err[b].due ? -1 : 1));
+    const weak = shuffle(pool.filter(id => !errs.includes(id) && !(S[ch.id].ex[id] && S[ch.id].ex[id].last === 1)));
+    const rest = shuffle(pool.filter(id => !errs.includes(id) && !weak.includes(id)));
+    ids = errs.concat(weak, rest).slice(0, 10);
+  } else if (kind === "test") {
+    ids = shuffle(exIds(ch)).slice(0, 15);
+  } else if (kind === "review") {
+    ids = dueErrors().slice(0, 15);
+  }
+  if (!ids.length) return;
+  V.sess = { kind, ch: ch.id, node: nodeId, items: ids.map(prepItem), i: 0, phase: "ans", first: {}, okFirst: 0, newErr: 0, secs: 0, tick: now(), m0: mastery(ch), requeued: {} };
+  V.screen = "sess"; V.dlg = null;
+  render();
+}
+function curItem() { const s = V.sess; return s.items[s.i]; }
+function ready(it) {
+  const ex = EX[it.id].ex, st = it.st;
+  if (ex.t === "qcm" || ex.t === "vf") return st.sel != null;
+  if (ex.t === "fill") return st.slots && st.slots.every(v => v != null);
+  if (ex.t === "order") return st.placed && st.placed.length === ex.items.length;
+  return false;
+}
+function isRight(it) {
+  const ex = EX[it.id].ex, st = it.st;
+  if (ex.t === "qcm") return st.sel === ex.a;
+  if (ex.t === "vf") return st.sel === ex.a;
+  if (ex.t === "fill") return st.slots.every((b, i) => it.bank[b].w === ex.w[i]);
+  if (ex.t === "order") return st.placed.every((v, i) => v === i);
+  if (ex.t === "pairs") return !st.mist;
+  return false;
+}
+function answerText(ex) {
+  if (ex.t === "qcm") return ex.o[ex.a];
+  if (ex.t === "vf") return ex.a ? "Vrai" : "Faux";
+  if (ex.t === "fill") return ex.s.replace(/\{(\d)\}/g, (_, i) => ex.w[+i]);
+  if (ex.t === "order") return ex.items.map((x, i) => (i + 1) + ". " + x).join("  ");
+  return "";
+}
+function addTime() {
+  const s = V.sess, t = now();
+  const d = Math.min(120, Math.max(0, (t - s.tick) / 1000));
+  s.tick = t; s.secs += d;
+  const k = today();
+  S.days.d[k] = Math.round((S.days.d[k] || 0) + d);
+  touch("days");
+}
+function record(it, ok) {
+  const s = V.sess, x = EX[it.id], chId = x.ch.id, st = S[chId], t = today();
+  const firstTime = !s.first.hasOwnProperty(it.id);
+  if (firstTime) {
+    s.first[it.id] = ok;
+    if (ok) s.okFirst++;
+    S.prof.answered++; if (ok) S.prof.correct++;
+    touch("prof");
+  }
+  const e0 = st.ex[it.id] || { ok: 0, ko: 0 };
+  if (firstTime || !s.requeued[it.id] || ok) st.ex[it.id] = { ok: (e0.ok || 0) + (ok ? 1 : 0), ko: (e0.ko || 0) + (ok ? 0 : 1), last: ok ? 1 : 0, at: now() };
+  const er = st.err[it.id];
+  if (!ok) {
+    if (!er || er.gone) s.newErr++;
+    st.err[it.id] = { lvl: 0, due: addDays(t, 1), at: now() };
+  } else if (er && !er.gone && firstTime && (s.kind === "review" || er.due <= t)) {
+    const lvl = (er.lvl || 0) + 1;
+    st.err[it.id] = lvl >= 4 ? { lvl: 4, due: t, at: now(), gone: true } : { lvl, due: addDays(t, IVL[lvl - 1]), at: now() };
+  } else if (er && !er.gone && !firstTime) {
+    st.ex[it.id].last = 0;
+  }
+  touch(chId);
+}
+function check() {
+  const s = V.sess, it = curItem();
+  if (s.phase !== "ans" || !ready(it)) return;
+  addTime();
+  const ok = isRight(it);
+  it.st.ok = ok;
+  record(it, ok);
+  if (!ok && (s.kind === "lesson" || s.kind === "rev") && !s.requeued[it.id]) {
+    s.requeued[it.id] = true;
+    s.items.push(prepItem(it.id));
+  }
+  s.phase = "fb";
+  if (ok) { sfx.ok(); vib(25); } else { sfx.ko(); vib([60, 40, 60]); }
+  render();
+}
+function next() {
+  const s = V.sess;
+  s.i++; s.phase = "ans"; s.tick = now();
+  if (s.i >= s.items.length) return finish();
+  render();
+}
+function finish() {
+  const s = V.sess, ch = chap(s.ch), st = S[ch.id];
+  const uniq = Object.keys(s.first).length || 1;
+  const acc = Math.round(s.okFirst * 100 / uniq);
+  let passed = null;
+  if (s.kind === "lesson" || s.kind === "rev") {
+    const o = st.lessons[s.node] || {};
+    st.lessons[s.node] = { done: true, best: Math.max(o.best || 0, acc), at: now() };
+  } else if (s.kind === "test") {
+    passed = s.okFirst >= Math.ceil(uniq * 0.8);
+    st.test = { passed: st.test.passed || passed, best: Math.max(st.test.best || 0, acc), at: now() };
+  }
+  touch(ch.id);
+  V.end = { kind: s.kind, acc, secs: Math.round(s.secs), dm: mastery(ch) - s.m0, newErr: s.newErr, passed, score: s.okFirst + "/" + uniq, node: s.node, ch: ch.id };
+  V.sess = null; V.screen = "end"; V.sel = null; wantFocusCur = true;
+  sfx.done(); vib([30, 50, 30]);
+  render();
+}
+
+function viewSession() {
+  const s = V.sess, it = curItem(), x = EX[it.id], ex = x.ex;
+  const total = s.items.length, pct = Math.round(s.i * 100 / total);
+  const fb = s.phase === "fb";
+  const tag = s.kind === "review" ? `<span class="badge bd-ko">${I.redo(12)}RÉVISION</span>` : s.kind === "test" ? `<span class="badge bd-pri">${I.trophy(12)}TEST</span>` : s.requeued[it.id] && s.items.indexOf(it) > s.items.findIndex(y => y.id === it.id) ? `<span class="badge bd-ko">${I.redo(12)}ERREUR À CORRIGER</span>` : "";
+  const badges = [tag, ex.an ? `<span class="badge bd-gold">${I.trophy(12)}TOMBÉ AUX ANNALES · ${ex.an}</span>` : "", ex.maj ? `<span class="badge bd-pri">${I.sparkle()}DROIT À JOUR</span>` : ""].filter(Boolean).join("");
+  let body = "";
+  const st = it.st;
+  if (ex.t === "qcm") {
+    body = `<h1 class="h1">${esc(ex.q || "Choisis la bonne réponse")}</h1>${badges ? `<div style="display:flex;gap:6px;flex-wrap:wrap">${badges}</div>` : ""}
+    ${ex.c ? `<div class="bubble-row"><span style="flex:none;margin-top:4px">${beaver(46, 50)}</span><p class="bubble">${esc(ex.c)}</p></div>` : ""}
+    <div class="opts">${it.ord.map((oi, k) => {
+      let c = "";
+      if (!fb) c = st.sel === oi ? "s-sel" : "";
+      else c = oi === ex.a ? "s-ok" : oi === st.sel ? "s-ko" : "s-dim";
+      return `<button class="opt ${c}" data-a="pick" data-v="${oi}" aria-pressed="${st.sel === oi}" ${fb ? "disabled" : ""}><span class="k">${k + 1}</span><span>${esc(ex.o[oi])}</span></button>`;
+    }).join("")}</div>`;
+  } else if (ex.t === "vf") {
+    body = `<h1 class="h1">Vrai ou faux ?</h1>${badges ? `<div style="display:flex;gap:6px;flex-wrap:wrap">${badges}</div>` : ""}
+    <div class="bubble-row"><span style="flex:none;margin-top:4px">${beaver(46, 50)}</span><p class="bubble">${esc(ex.s)}</p></div>
+    <div class="vf">${[true, false].map(v => {
+      let c = "";
+      if (!fb) c = st.sel === v ? "s-sel" : "";
+      else c = v === ex.a ? "s-ok" : v === st.sel ? "s-ko" : "s-dim";
+      return `<button class="opt ${c}" data-a="pick" data-v="${v}" aria-pressed="${st.sel === v}" ${fb ? "disabled" : ""}>${v ? I.check(30, 3) : I.x(30, 3)}<span>${v ? "Vrai" : "Faux"}</span></button>`;
+    }).join("")}</div>`;
+  } else if (ex.t === "pairs") {
+    st.m = st.m || {};
+    const tile = (side, pi) => {
+      const txt = side === "l" ? ex.p[pi][0] : ex.p[pi][1];
+      const done = !!st.m[pi];
+      const bad = st.bad && st.bad[side] === pi;
+      const sel = (side === "l" ? st.l : st.r) === pi;
+      const c = done ? "s-off" : bad ? "s-ko" : sel ? "s-sel" : "";
+      return `<button class="tile ${side} ${c}" data-a="pair" data-v="${side}${pi}" ${done || fb ? "disabled" : ""} aria-pressed="${sel}">${esc(txt)}</button>`;
+    };
+    body = `<h1 class="h1">Associe les paires</h1>${badges ? `<div style="display:flex;gap:6px;flex-wrap:wrap">${badges}</div>` : ""}
+    <div class="pairs">${it.lo.map((li, k) => tile("l", li) + tile("r", it.ro[k])).join("")}</div>`;
+  } else if (ex.t === "fill") {
+    st.slots = st.slots || ex.w.map(() => null);
+    const parts = ex.s.split(/(\{\d\})/);
+    const sent = parts.map(p => {
+      const mm = p.match(/^\{(\d)\}$/);
+      if (!mm) return esc(p);
+      const k = +mm[1], b = st.slots[k];
+      if (b == null) return `<button class="blank" data-a="unfill" data-v="${k}" aria-label="Case ${k + 1} vide" ${fb ? "disabled" : ""}>&nbsp;</button>`;
+      const c = fb ? (it.bank[b].w === ex.w[k] ? " s-ok" : " s-ko") : "";
+      return `<button class="blank f${c}" data-a="unfill" data-v="${k}" ${fb ? "disabled" : ""}>${esc(it.bank[b].w)}</button>`;
+    }).join("");
+    const used = new Set(st.slots.filter(v => v != null));
+    body = `<h1 class="h1">Complète la phrase</h1>${badges ? `<div style="display:flex;gap:6px;flex-wrap:wrap">${badges}</div>` : ""}
+    <p class="sentence">${sent}</p>
+    <div class="bank">${it.bank.map((w, bi) => used.has(bi) ? `<span class="word ghost" aria-hidden="true">${esc(w.w)}</span>` : `<button class="word" data-a="fill" data-v="${bi}" ${fb ? "disabled" : ""}>${esc(w.w)}</button>`).join("")}</div>`;
+  } else if (ex.t === "order") {
+    st.placed = st.placed || [];
+    const pl = st.placed.map((oi, k) => {
+      const c = fb ? (oi === k ? " s-ok" : " s-ko") : "";
+      return `<button class="orow${c}" data-a="unplace" data-v="${k}" ${fb ? "disabled" : ""}><span class="k">${k + 1}</span><span>${esc(ex.items[oi])}</span></button>`;
+    }).join("");
+    body = `<h1 class="h1">${esc(ex.q)}</h1>${badges ? `<div style="display:flex;gap:6px;flex-wrap:wrap">${badges}</div>` : ""}
+    <div class="olist" aria-label="Ton ordre">${pl}</div>
+    <div class="opts">${it.ord.filter(oi => !st.placed.includes(oi)).map(oi => `<button class="orow" data-a="place" data-v="${oi}" ${fb ? "disabled" : ""}><span>${esc(ex.items[oi])}</span></button>`).join("")}</div>`;
+  }
+  let foot;
+  if (!fb) {
+    if (ex.t === "pairs") foot = `<div class="foot"><button class="btn b-off" disabled>Continuer</button></div>`;
+    else foot = `<div class="foot">${ready(it) ? `<button class="btn b-pri" data-a="check">Vérifier</button>` : `<button class="btn b-off" disabled>Vérifier</button>`}</div>`;
+  } else {
+    const ok = st.ok;
+    const titles = ["Bien vu !", "Exact !", "Parfait !", "Très bien !", "C'est ça !"];
+    const tt = ok ? titles[(s.i + it.id.length) % titles.length] : ex.t === "pairs" ? "Quelques confusions" : "Pas tout à fait…";
+    const ans = !ok && ex.t !== "pairs" ? `<span class="pn-a">Bonne réponse : ${esc(answerText(ex))}</span>` : "";
+    foot = `<div class="panel ${ok ? "pn-ok" : "pn-ko"}" role="status"><div class="pn-h"><span class="pn-i" style="color:${ok ? "#18803F" : "#C9302C"}">${ok ? I.check(22, 3.5) : I.x(20, 3.5)}</span><span class="pn-t">${tt}</span>${ok ? "" : `<span class="chip">À revoir J+1</span>`}</div>${ans}
+    ${ex.e ? `<p class="pn-e">${esc(ex.e)}</p>` : ""}${ex.maj ? `<p class="pn-e"><b>Droit à jour : </b>${esc(ex.maj)}</p>` : ""}
+    <span class="pn-r">${I.book(16)}${esc(ex.r)}</span>
+    <button class="btn ${ok ? "b-ok" : "b-ko"}" style="margin-top:6px" data-a="next" autofocus>Continuer</button></div>`;
+  }
+  const dlg = V.dlg === "quit" ? `<div class="dlg" role="dialog" aria-modal="true" aria-label="Quitter"><div>${`<div style="align-self:center">${beaver(70, 76)}</div>`}<h2>Tu arrêtes déjà ?</h2><button class="btn b-pri" data-a="stay">Continuer la séance</button><button class="b-txt" data-a="quit">QUITTER</button></div></div>` : "";
+  return `<div class="sess-top"><button class="iconbtn" data-a="askquit" aria-label="Quitter la séance">${I.x()}</button><div class="prog" role="progressbar" aria-label="Progression" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${s.i}"><div style="width:${Math.max(4, pct)}%"><i></i></div></div><span class="cnt">${Math.min(s.i + 1, total)}/${total}</span></div>
+  <main class="scroll ex" data-k="sess-${s.i}">${body}</main>${foot}${dlg}`;
+}
+
+function viewEnd() {
+  const e = V.end;
+  const goal = todaySecs() >= GOAL;
+  const goalDays = Object.entries(S.days.d).filter(([k, v]) => k.startsWith(today().slice(0, 7)) && v >= GOAL).length;
+  const mm = Math.floor(e.secs / 60) + ":" + pad(e.secs % 60);
+  let title = "Leçon terminée !", sub = "";
+  const ch = chap(e.ch);
+  if (e.kind === "lesson") { const l = ch.lessons.find(x => x.id === e.node); sub = l.title + " · leçon " + (ch.lessons.indexOf(l) + 1) + " sur " + ch.lessons.length; }
+  else if (e.kind === "rev") { title = "Révision terminée !"; sub = "Chapitre " + ch.n; }
+  else if (e.kind === "review") { title = "Révision du jour terminée !"; sub = "Mes erreurs"; }
+  else { title = e.passed ? "Chapitre validé !" : "Test non validé"; sub = "Score : " + e.score + (e.passed ? "" : " · il faut 80 %"); }
+  const dm = (e.dm >= 0 ? "+" : "") + e.dm + " %";
+  return `<div class="end" data-k="end"><div style="align-self:center">${beaver(150, 162, e.passed !== false)}</div>
+  <h1 class="h1" style="margin-top:8px;text-align:center;font-size:28px;color:var(--prt)">${title}</h1>
+  <p style="margin:4px 0 0;text-align:center;font-size:15px;font-weight:800;color:var(--mut)">${esc(sub)}</p>
+  <div class="statrow"><div class="st" style="border-color:var(--gold);background:var(--gold)"><b style="color:#4A2F00">PRÉCISION</b><span style="color:var(--gt)">${e.acc} %</span></div><div class="st" style="border-color:var(--pri);background:var(--pri)"><b style="color:#fff">TEMPS</b><span style="color:var(--prt)">${mm}</span></div><div class="st" style="border-color:var(--okb);background:var(--okb)"><b style="color:#0B3B1E">MAÎTRISE</b><span style="color:var(--okt)">${dm}</span></div></div>
+  <div class="line-card"><span class="ci" style="background:${goal ? "var(--oks)" : "var(--soft)"};color:${goal ? "var(--okt)" : "var(--mut)"}">${I.cal()}</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:900">${goal ? "Objectif du jour atteint" : "Objectif du jour"}</span><span style="font-size:13px;color:var(--mut)">${Math.min(5, Math.floor(todaySecs() / 60))}/5 min · ${goalDays} jour${goalDays > 1 ? "s" : ""} d'objectif ce mois-ci</span></span></div>
+  ${e.newErr ? `<div class="line-card"><span class="ci" style="background:var(--kos);color:var(--kot)">${I.redo(22)}</span><span style="font-size:15px;font-weight:800">${e.newErr} erreur${e.newErr > 1 ? "s" : ""} à revoir demain</span></div>` : ""}
+  <div style="margin-top:auto;padding-top:20px;display:flex;flex-direction:column;gap:12px"><button class="btn b-pri" data-a="home">Continuer</button>${e.newErr ? `<button class="btn b-line" data-a="toerr">Revoir mes erreurs</button>` : ""}</div></div>`;
+}
+
+/* ---------- interactions ---------- */
+function act(a, v, el) {
+  ac();
+  if (a === "tab") { V.tab = v; V.screen = null; V.sel = null; if (v === "path") wantFocusCur = true; sfx.tap(); return render(); }
+  if (a === "node") { const ch = CHS.find(c => nodesOf(c).some(n => n.id === v)); V.sel = selOf(ch) === v ? "none" : v; sfx.tap(); return render(); }
+  if (a === "start") {
+    const ch = CHS.find(c => nodesOf(c).some(n => n.id === v));
+    const n = nodesOf(ch).find(x => x.id === v);
+    return startSession(n.kind, ch.id, v);
+  }
+  if (a === "guide") { V.guide = v; V.screen = "guide"; return render(); }
+  if (a === "fiches") { V.tab = "fiches"; V.screen = null; return render(); }
+  if (a === "back") { V.screen = null; return render(); }
+  if (a === "review") return startSession("review", CHS[0].id, null);
+  if (a === "cal") {
+    const t = (V.cal || today().slice(0, 7)).split("-").map(Number);
+    const d = new Date(t[0], t[1] - 1 + Number(v), 1);
+    V.cal = d.getFullYear() + "-" + pad(d.getMonth() + 1);
+    return render();
+  }
+  if (a === "set") { S.prof[v] = !S.prof[v]; S.prof.sat = now(); touch("prof"); if (v === "sound") sfx.tap(); if (v === "vib") vib(30); return render(); }
+  if (a === "gsave") {
+    G.token = ($("#g-token").value || "").trim(); G.id = ($("#g-id").value || "").trim(); gSave();
+    gState = "";
+    if (G.token && !G.id) return gCreate();
+    if (gOn()) { gPull(); return render(); }
+    return render();
+  }
+  if (a === "home") { V.screen = null; V.tab = "path"; V.end = null; wantFocusCur = true; return render(); }
+  if (a === "toerr") { V.screen = null; V.tab = "errors"; V.end = null; return render(); }
+  if (!V.sess) return;
+  const s = V.sess, it = curItem(), ex = EX[it.id].ex, st = it.st;
+  if (a === "askquit") { if (s.i === 0 && s.phase === "ans") return act("quit"); V.dlg = "quit"; return render(); }
+  if (a === "stay") { V.dlg = null; return render(); }
+  if (a === "quit") { V.sess = null; V.dlg = null; V.screen = null; wantFocusCur = true; return render(); }
+  if (a === "check") return check();
+  if (a === "next") return next();
+  if (s.phase !== "ans") return;
+  if (a === "pick") { st.sel = ex.t === "vf" ? v === "true" : Number(v); sfx.tap(); return render(); }
+  if (a === "fill") {
+    const k = st.slots.findIndex(x => x == null);
+    if (k < 0) return;
+    st.slots[k] = Number(v); sfx.tap(); return render();
+  }
+  if (a === "unfill") { st.slots[Number(v)] = null; return render(); }
+  if (a === "place") { st.placed.push(Number(v)); sfx.tap(); return render(); }
+  if (a === "unplace") { st.placed.splice(Number(v), 1); return render(); }
+  if (a === "pair") {
+    if (st.bad) return;
+    const side = v[0], pi = Number(v.slice(1));
+    if (side === "l") st.l = st.l === pi ? null : pi; else st.r = st.r === pi ? null : pi;
+    if (st.l != null && st.r != null) {
+      if (st.l === st.r) {
+        st.m[st.l] = true; st.l = st.r = null; sfx.ok(); vib(15);
+        if (Object.keys(st.m).length === ex.p.length) { render(); return setTimeout(() => { if (V.sess && curItem() === it) { s.phase = "ans"; it.st.ok = null; checkPairs(it); } }, 250); }
+      } else {
+        st.mist = (st.mist || 0) + 1; st.bad = { l: st.l, r: st.r }; sfx.ko(); vib(50);
+        render();
+        return setTimeout(() => { st.bad = null; st.l = st.r = null; if (V.sess && curItem() === it) render(); }, 650);
+      }
+    } else sfx.tap();
+    return render();
+  }
+}
+function checkPairs(it) {
+  const s = V.sess;
+  addTime();
+  const ok = !it.st.mist;
+  it.st.ok = ok;
+  record(it, ok);
+  if (!ok && (s.kind === "lesson" || s.kind === "rev") && !s.requeued[it.id]) { s.requeued[it.id] = true; s.items.push(prepItem(it.id)); }
+  s.phase = "fb";
+  if (ok) sfx.done(); else sfx.ko();
+  render();
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-a]");
+  if (!b || b.disabled) return;
+  act(b.dataset.a, b.dataset.v, b);
+});
+document.addEventListener("keydown", e => {
+  if (V.screen !== "sess" || !V.sess || V.dlg || e.altKey || e.ctrlKey || e.metaKey) return;
+  const s = V.sess, it = curItem(), ex = EX[it.id].ex;
+  if (e.key === "Enter") {
+    if (e.target.closest && e.target.closest("button") && e.target.dataset.a !== "check" && e.target.dataset.a !== "next" && s.phase === "ans") return;
+    e.preventDefault();
+    if (s.phase === "fb") act("next"); else if (ready(it)) act("check");
+    return;
+  }
+  if (s.phase !== "ans") return;
+  const n = parseInt(e.key, 10);
+  if (ex.t === "qcm" && n >= 1 && n <= it.ord.length) act("pick", String(it.ord[n - 1]));
+  if (ex.t === "vf" && (n === 1 || n === 2)) act("pick", n === 1 ? "true" : "false");
+});
+document.addEventListener("visibilitychange", () => { if (V.sess) V.sess.tick = now(); });
+
+/* ---------- démarrage ---------- */
+function start(saved) {
+  try {
+    if (saved && saved.v === 1) {
+      ["tab", "screen", "sel", "guide", "sess", "end", "cal"].forEach(k => { if (saved[k] !== undefined) V[k] = saved[k]; });
+      if (V.screen === "sess" && (!V.sess || !V.sess.items || !EX[V.sess.items[0].id])) { V.screen = null; V.sess = null; }
+      if (V.sess) V.sess.tick = now();
+    }
+  } catch (e) { V.screen = null; V.sess = null; }
+  render();
+  initDb();
+  gPull();
+}
+const hot = window.claude && window.claude.hot;
+try { if (hot && hot.snapshot) hot.snapshot(() => JSON.parse(JSON.stringify({ v: 1, tab: V.tab, screen: V.screen, sel: V.sel, guide: V.guide, sess: V.sess, end: V.end, cal: V.cal }))); } catch (e) {}
+if (hot && hot.ready) { try { hot.ready(start); } catch (e) { start({}); } }
+else start((hot && hot.data) || {});
+}
+</script>
+</body>
+</html>
