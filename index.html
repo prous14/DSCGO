@@ -707,6 +707,7 @@ function exLabel(ex) {
 let AC = null;
 function ac() {
   try {
+    if (S.prof.sound && navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
     if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); }
     if (AC && AC.state === "suspended") AC.resume().catch(() => {});
   } catch (e) { AC = null; }
@@ -729,7 +730,24 @@ const sfx = {
   done() { if (!S.prof.sound) return; [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .11, .24)); },
   tap() { if (!S.prof.sound) return; tone(520, 0, .05, "sine", .035); }
 };
-function vib(p) { try { if (S.prof.vib && navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+let HAP = null;
+function vib(p) {
+  if (!S.prof.vib) return;
+  try {
+    if (navigator.vibrate) { navigator.vibrate(p); return; }
+    /* iPhone : Safari n'a pas navigator.vibrate ; un interrupteur natif (iOS 18 et plus) déclenche le retour haptique */
+    if (!HAP) {
+      HAP = document.createElement("label");
+      HAP.setAttribute("aria-hidden", "true");
+      HAP.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none";
+      const i = document.createElement("input");
+      i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1;
+      HAP.appendChild(i);
+      document.body.appendChild(HAP);
+    }
+    HAP.click();
+  } catch (e) {}
+}
 
 /* ---------- vue ---------- */
 const V = { tab: "path", screen: null, sel: null, guide: null, sess: null, end: null, cal: null, dlg: null };
@@ -1168,7 +1186,7 @@ function act(a, v, el) {
     V.cal = d.getFullYear() + "-" + pad(d.getMonth() + 1);
     return render();
   }
-  if (a === "set") { S.prof[v] = !S.prof[v]; S.prof.sat = now(); touch("prof"); if (v === "sound") sfx.tap(); if (v === "vib") vib(30); return render(); }
+  if (a === "set") { S.prof[v] = !S.prof[v]; S.prof.sat = now(); touch("prof"); if (v === "sound") { try { if (navigator.audioSession) navigator.audioSession.type = S.prof.sound ? "playback" : "auto"; } catch (e) {} ac(); sfx.tap(); } if (v === "vib") vib(30); return render(); }
   if (a === "gsave") {
     G.token = ($("#g-token").value || "").trim(); G.id = ($("#g-id").value || "").trim(); gSave();
     gState = "";
